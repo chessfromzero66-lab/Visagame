@@ -110,6 +110,14 @@ public final class MainActivity extends Activity {
         content.addView(secretWord, secretWordParams);
         secretWord.setOnClickListener(v -> startActivity(
                 new android.content.Intent(this, SecretWordActivity.class)));
+        Button moreChess = button("Chess: Secret Queen · Online · Two phones");
+        moreChess.setTextSize(16);
+        moreChess.setBackground(roundBackground(0xff2563eb, 16));
+        LinearLayout.LayoutParams moreChessParams = matchWrap();
+        moreChessParams.setMargins(0, 0, 0, dp(12));
+        content.addView(moreChess, moreChessParams);
+        moreChess.setOnClickListener(v -> startActivity(
+                new android.content.Intent(this, ChessActivity.class)));
         Button serverSetup = button("Chess Online · Server setup");
         serverSetup.setTextSize(15);
         serverSetup.setBackground(roundBackground(0xff303746, 16));

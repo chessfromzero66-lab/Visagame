@@ -1,0 +1,50 @@
+{
+  "rules": {
+    "names": {
+      "$key": {
+        ".read": "auth != null",
+        ".write": "auth != null && !data.exists() && newData.child('uid').val() === auth.uid",
+        ".validate": "newData.child('name').isString() && newData.child('name').val().length <= 16"
+      }
+    },
+    "players": {
+      ".read": "auth != null",
+      ".indexOn": [
+        "rating"
+      ],
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.child('name').isString() && newData.child('name').val().length <= 16 && newData.child('rating').isNumber() && newData.child('rating').val() >= 0 && newData.child('rating').val() <= 4000"
+      }
+    },
+    "queue": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        "game": {
+          ".write": "auth != null && !data.exists() && root.child('queue').child($uid).exists()",
+          ".validate": "!data.exists()"
+        }
+      }
+    },
+    "games": {
+      "$id": {
+        ".read": "auth != null && (data.child('white').val() === auth.uid || data.child('black').val() === auth.uid)",
+        ".write": "auth != null && !data.exists() && (newData.child('white').val() === auth.uid || newData.child('black').val() === auth.uid)",
+        "moves": {
+          "$n": {
+            ".write": "auth != null && !data.exists() && (root.child('games').child($id).child('white').val() === auth.uid || root.child('games').child($id).child('black').val() === auth.uid) && newData.child('by').val() === auth.uid"
+          }
+        },
+        "over": {
+          ".write": "auth != null && !data.exists() && (root.child('games').child($id).child('white').val() === auth.uid || root.child('games').child($id).child('black').val() === auth.uid)"
+        },
+        "seen": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && (root.child('games').child($id).child('white').val() === auth.uid || root.child('games').child($id).child('black').val() === auth.uid)"
+          }
+        }
+      }
+    }
+  }
+}

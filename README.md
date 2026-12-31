@@ -33,6 +33,10 @@ APK.
 
 ## Current build
 
+Chess also has Secret Queen, two-phone play, online play with an online
+leaderboard (needs the Firebase setup and the rules in
+`app/src/main/assets/online-rules.json`), and puzzles.
+
 The current offline build includes Pass the Bomb and Sica Chess. Chess includes
 legal move generation, a search-based computer opponent, on-device two-player
 play, a coach screen, game review, short lessons, a tested mate-in-one and
@@ -54,9 +58,7 @@ manual counts, speech recognition when the phone supports it, and saved games.
    The database rules must permit the authenticated read for the test to pass.
 
 The app's Firebase screen saves the URL and web API key on the phone and tests
-anonymous sign-in and database access. Firebase chess matchmaking/game syncing,
-nearby-phone networking, the Secret Queen variant, and online leaderboard are
-not implemented yet. Do not put an Admin SDK credential or service-account key
+anonymous sign-in and database access. Do not put an Admin SDK credential or service-account key
 in the app.
 
 ## Secret Word microphone
