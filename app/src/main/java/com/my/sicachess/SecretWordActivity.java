@@ -795,35 +795,35 @@ public final class SecretWordActivity extends Activity {
                 statusView.setText("Microphone permission denied. Manual word counts remain available.");
             }
         }
+    }
 
-        private void startVoiceGuess() {
-            if (!SpeechRecognizer.isRecognitionAvailable(this)) {
-                statusView.setText("Speech recognition is not available. Type your guess instead.");
-                return;
-            }
-            micEnabled = false;
-            stopRecognition();
-            if (micButton != null) micButton.setText("Mic OFF · Tap to listen");
-            saveMatch();
-            Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
-            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault());
-            intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
-            try {
-                startActivityForResult(intent, REQUEST_GUESS_AUDIO);
-            } catch (android.content.ActivityNotFoundException ex) {
-                statusView.setText("Speech recognition is not available. Type your guess instead.");
-            }
+    private void startVoiceGuess() {
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            statusView.setText("Speech recognition is not available. Type your guess instead.");
+            return;
         }
+        micEnabled = false;
+        stopRecognition();
+        if (micButton != null) micButton.setText("Mic OFF · Tap to listen");
+        saveMatch();
+        Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault());
+        intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+        try {
+            startActivityForResult(intent, REQUEST_GUESS_AUDIO);
+        } catch (android.content.ActivityNotFoundException ex) {
+            statusView.setText("Speech recognition is not available. Type your guess instead.");
+        }
+    }
 
-        @Override
-        protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-            super.onActivityResult(requestCode, resultCode, data);
-            if (requestCode == REQUEST_GUESS_AUDIO && resultCode == RESULT_OK && data != null
-                    && guessWordInput != null) {
-                ArrayList<String> guesses = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
-                if (guesses != null && !guesses.isEmpty()) guessWordInput.setText(guesses.get(0));
-            }
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_GUESS_AUDIO && resultCode == RESULT_OK && data != null
+                && guessWordInput != null) {
+            ArrayList<String> guesses = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+            if (guesses != null && !guesses.isEmpty()) guessWordInput.setText(guesses.get(0));
         }
     }
 

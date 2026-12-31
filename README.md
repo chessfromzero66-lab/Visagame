@@ -1,6 +1,6 @@
-# Visagames
+# SicaGames
 
-Visagames is a native Java Android app containing Sica Chess, Pass the Bomb,
+SicaGames is a games app, separate from the Sica assistant app. It is a native Java Android app containing Sica Chess, Pass the Bomb,
 and Secret Word. The project uses Android Gradle Plugin 8.5.2, Gradle 8.7,
 Java 17, minSdk 24, and targetSdk 34. It has no third-party chess library.
 
@@ -8,7 +8,7 @@ Java 17, minSdk 24, and targetSdk 34. It has no third-party chess library.
 
 1. Open the repository's **Actions** tab and choose **Android build**.
 2. Select **Run workflow** (pushes to `main` also start a build).
-3. When the run finishes, open it and download `visagames-debug-apk`.
+3. When the run finishes, open it and download `sicagames-debug-apk`.
 4. Open the APK on the Android phone and approve installing apps from that
    source if Android asks.
 

@@ -45,6 +45,6 @@ jobs:
         run: gradle --no-daemon testDebugUnitTest assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: visagames-debug-apk
+          name: sicagames-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           retention-days: 3

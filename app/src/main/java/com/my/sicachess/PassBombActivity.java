@@ -145,7 +145,7 @@ public final class PassBombActivity extends Activity {
 
         LinearLayout top = new LinearLayout(this);
         top.setGravity(Gravity.CENTER_VERTICAL);
-        TextView brand = text("VISAGAMES", 13, YELLOW, true);
+        TextView brand = text("SICAGAMES", 13, YELLOW, true);
         brand.setLetterSpacing(0.16f);
         top.addView(brand, new LinearLayout.LayoutParams(0, dp(44), 1));
         soundButton = text("🔊 Sound on", 14, 0xffffffff, true);

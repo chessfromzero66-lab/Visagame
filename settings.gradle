@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "SicaChess"
+rootProject.name = "SicaGames"
 include(":app")
