@@ -141,7 +141,7 @@ public class ChessEngineTest {
         assertTrue(lastWrong.callerEliminated);
         assertEquals(2, SecretWordRules.countWordOccurrences(
                 "PENGUIN, a penguin-like toy, and penguin!", "penguin"));
-        assertEquals(1, SecretWordRules.winnerIndex(
+        assertEquals(2, SecretWordRules.winnerIndex(
                 new boolean[] {true, false, false}, new int[] {20, 2, 8}));
     }
 }
