@@ -111,6 +111,13 @@ public class ChessEngineTest {
                     assertTrue("Puzzle has a defense without mate: " + puzzle.fen, forcedMate);
                 }
             }
+
+            @Test
+            public void eloUsesKFactorThirtyTwo() {
+                assertEquals(1216, RatingBook.updateRating(1200, 1200, 1.0));
+                assertEquals(1200, RatingBook.updateRating(1200, 1200, 0.5));
+                assertEquals(1184, RatingBook.updateRating(1200, 1200, 0.0));
+            }
         }
     }
 }

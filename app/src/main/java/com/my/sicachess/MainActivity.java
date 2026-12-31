@@ -49,6 +49,7 @@ public final class MainActivity extends Activity {
     private TextView statusView;
     private TextView moveListView;
     private TextView coachView;
+    private TextView ratingView;
     private Spinner modeSpinner;
     private Spinner levelSpinner;
     private Spinner sideSpinner;
@@ -62,6 +63,7 @@ public final class MainActivity extends Activity {
     private boolean puzzleSecondMove;
     private int gameGeneration;
     private int puzzleIndex;
+    private boolean ratingRecorded;
     private int selectedSquare = -1;
     private List<ChessEngine.Move> selectedMoves = new ArrayList<>();
     private ChessEngine.Move lastMove;
@@ -98,6 +100,16 @@ public final class MainActivity extends Activity {
         safety.setBackground(roundBackground(PANEL, 14));
         safety.setPadding(dp(13), dp(12), dp(13), dp(12));
         content.addView(safety, matchWrap());
+
+        LinearLayout ratingRow = new LinearLayout(this);
+        ratingRow.setGravity(Gravity.CENTER_VERTICAL);
+        ratingView = text("", 14, ACCENT, true);
+        ratingRow.addView(ratingView, new LinearLayout.LayoutParams(0, dp(44), 1));
+        Button leaderboardButton = button("Leaderboard");
+        ratingRow.addView(leaderboardButton, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, dp(44)));
+        content.addView(ratingRow, matchWrap());
+        leaderboardButton.setOnClickListener(v -> showLeaderboard());
 
         modeSpinner = spinner(MODES);
         addLabel(content, "Game mode");
@@ -218,6 +230,7 @@ public final class MainActivity extends Activity {
         selectedMoves.clear();
         lastMove = null;
         finished = false;
+        ratingRecorded = false;
         puzzleSecondMove = false;
         aiThinking = false;
         currentCoachHint = null;
@@ -252,6 +265,7 @@ public final class MainActivity extends Activity {
         } else {
             refreshStatus();
         }
+        updateRatingLabel();
         if ("Play computer".equals(mode) && computerWhite) requestComputerMove();
     }
 
@@ -481,6 +495,7 @@ public final class MainActivity extends Activity {
             default: message = "Game finished.";
         }
         statusView.setText(message);
+        recordGameRating(result);
         coachView.setText("Game over. Tap Review to see the moves.");
         reviewButton.setEnabled(!moveHistory.isEmpty());
     }
@@ -599,6 +614,43 @@ public final class MainActivity extends Activity {
                 .setMessage(review.toString())
                 .setPositiveButton("Done", null)
                 .show();
+    }
+
+    private void recordGameRating(ChessEngine.Result result) {
+        if (ratingRecorded || "Coach game".equals(mode) || "Offline puzzles".equals(mode)
+                || "Online play".equals(mode)) return;
+        ratingRecorded = true;
+        RatingBook ratings = new RatingBook(this);
+        double whiteScore = result == ChessEngine.Result.CHECKMATE
+                ? (engine.isWhiteToMove() ? 0.0 : 1.0) : 0.5;
+        if ("Two players on this phone".equals(mode)) {
+            ratings.recordLocalGame("Player 1", "Player 2", whiteScore);
+        } else {
+            boolean playerWhite = !computerWhite;
+            double playerScore = playerWhite ? whiteScore : 1.0 - whiteScore;
+            int level = levelSpinner.getSelectedItemPosition();
+            int opponentRating = new int[] {600, 900, 1200, 1500, 1800}[level];
+            ratings.recordAgainstRating("Player", opponentRating, playerScore);
+        }
+        updateRatingLabel();
+    }
+
+    private void showLeaderboard() {
+        List<String> rows = new RatingBook(this).leaderboard();
+        StringBuilder message = new StringBuilder();
+        for (String row : rows) message.append(row).append('\n');
+        new AlertDialog.Builder(this)
+                .setTitle("On this phone")
+                .setMessage(message.length() == 0
+                        ? "Everyone starts at 1200. Finish a game to add a rating." : message.toString())
+                .setPositiveButton("Done", null)
+                .show();
+    }
+
+    private void updateRatingLabel() {
+        RatingBook ratings = new RatingBook(this);
+        String name = "Two players on this phone".equals(mode) ? "Player 1" : "Player";
+        ratingView.setText("Local rating · " + ratings.rating(name));
     }
 
     private void showLessons() {
