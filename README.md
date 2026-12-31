@@ -35,6 +35,7 @@ APK.
 
 The current offline build includes legal move generation, a search-based
 computer opponent, on-device two-player play, a coach screen, game review,
-short lessons, and a tested mate puzzle set. The Firebase online service,
+short lessons, a tested mate-in-one and mate-in-two puzzle set, and a local
+K=32 Elo leaderboard. The Firebase online service,
 nearby-phone networking, Secret Queen variant, and online leaderboard still
 need implementation and configuration.

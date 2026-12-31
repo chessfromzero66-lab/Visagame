@@ -134,7 +134,7 @@ public final class MainActivity extends Activity {
         LinearLayout options = new LinearLayout(this);
         options.setOrientation(LinearLayout.HORIZONTAL);
         options.setGravity(Gravity.CENTER_VERTICAL);
-        addLabel(content, "Bot level");
+        addLabel(content, "Bot level · Your side");
         levelSpinner = spinner(BOT_LEVELS);
         options.addView(levelSpinner, new LinearLayout.LayoutParams(0, dp(52), 1));
         LinearLayout.LayoutParams gap = new LinearLayout.LayoutParams(dp(10), 1);
@@ -661,7 +661,8 @@ public final class MainActivity extends Activity {
                 "Pin — a piece cannot move without exposing a more valuable piece or the king.",
                 "Skewer — attack a valuable piece so it moves and reveals a target behind it.",
                 "Endgames — activate your king and make passed pawns move.",
-                "Study habits — review your own games, look for turning points, and learn from master games."
+                "Study habits — review your own games, look for turning points, and learn from master games.",
+                "From Magnus Carlsen's games — improve your pieces, keep the king safe, and keep creating useful pressure."
         };
         new AlertDialog.Builder(this)
                 .setTitle("Short lessons")
@@ -744,7 +745,7 @@ public final class MainActivity extends Activity {
     private Button button(String label) {
         Button button = new Button(this);
         button.setText(label);
-        button.setTextAllCaps(false);
+        button.setTransformationMethod(null);
         button.setTextSize(13);
         button.setTextColor(TEXT);
         button.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
