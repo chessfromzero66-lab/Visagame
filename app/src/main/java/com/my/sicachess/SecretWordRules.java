@@ -25,7 +25,9 @@ public final class SecretWordRules {
         if (guess == null || guess.trim().isEmpty() || targetWord == null || targetWord.isEmpty()) {
             throw new IllegalArgumentException("A guess and target word are required.");
         }
-        if (guess.trim().equalsIgnoreCase(targetWord)) {
+        // "Penguin!" must count as "penguin": ignore punctuation around the guess.
+        String cleaned = guess.replaceAll("[^\\p{L}\\p{M}\\p{N} -]", "").trim();
+        if (cleaned.equalsIgnoreCase(targetWord.trim())) {
             return new CalloutResult(true, callerChances, false);
         }
         int remaining = Math.max(0, callerChances - 1);
