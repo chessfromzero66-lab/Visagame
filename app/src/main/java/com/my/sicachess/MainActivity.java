@@ -93,6 +93,14 @@ public final class MainActivity extends Activity {
         TextView subtitle = text("Sica Chess · சிகா செஸ் — Play. Learn. Think ahead.", 15, MUTED, false);
         subtitle.setPadding(0, dp(1), 0, dp(16));
         content.addView(subtitle);
+        Button passBomb = button("Play Pass the Bomb", 0xff67f5b2, 0xff08251a);
+        passBomb.setTextSize(17);
+        passBomb.setBackground(roundBackground(0xff67f5b2, 16));
+        LinearLayout.LayoutParams passBombParams = matchWrap();
+        passBombParams.setMargins(0, 0, 0, dp(12));
+        content.addView(passBomb, passBombParams);
+        passBomb.setOnClickListener(v -> startActivity(
+                new android.content.Intent(this, PassBombActivity.class)));
 
         TextView safety = text("Use a nickname online. Ask a parent before playing online. "
                 + "Do not use the coach or any help in a game against a real person.\n"
