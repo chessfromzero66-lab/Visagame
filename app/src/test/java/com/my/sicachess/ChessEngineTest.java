@@ -85,7 +85,7 @@ public class ChessEngineTest {
     }
 
     @Test
-    public void everyOfflinePuzzleHasAWinningMateInOne() {
+    public void everyOfflinePuzzleHasAForcedMate() {
         assertTrue(PuzzleCatalog.all().size() >= 20);
         for (PuzzleCatalog.Puzzle puzzle : PuzzleCatalog.all()) {
             ChessEngine position = new ChessEngine(puzzle.fen);
@@ -111,13 +111,13 @@ public class ChessEngineTest {
                     assertTrue("Puzzle has a defense without mate: " + puzzle.fen, forcedMate);
                 }
             }
-
-            @Test
-            public void eloUsesKFactorThirtyTwo() {
-                assertEquals(1216, RatingBook.updateRating(1200, 1200, 1.0));
-                assertEquals(1200, RatingBook.updateRating(1200, 1200, 0.5));
-                assertEquals(1184, RatingBook.updateRating(1200, 1200, 0.0));
-            }
         }
+    }
+
+    @Test
+    public void eloUsesKFactorThirtyTwo() {
+        assertEquals(1216, RatingBook.updateRating(1200, 1200, 1.0));
+        assertEquals(1200, RatingBook.updateRating(1200, 1200, 0.5));
+        assertEquals(1184, RatingBook.updateRating(1200, 1200, 0.0));
     }
 }

@@ -271,6 +271,10 @@ public final class MainActivity extends Activity {
 
     private void onSquareTapped(int square) {
         if (finished || aiThinking || "Lessons".equals(mode) || "Online play".equals(mode)) return;
+        if ("Coach game".equals(mode) && currentCoachHint == null) {
+            statusView.setText("Wait for the coach's best-move hint.");
+            return;
+        }
         if ("Play computer".equals(mode) && engine.isWhiteToMove() == computerWhite) return;
         if (selectedSquare >= 0) {
             for (ChessEngine.Move move : selectedMoves) {
