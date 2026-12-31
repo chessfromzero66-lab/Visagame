@@ -1,0 +1,40 @@
+# Sica Chess
+
+Sica Chess is a native Java Android app. The project uses Android Gradle Plugin
+8.5.2, Gradle 8.7, Java 17, minSdk 24, and targetSdk 34. It has no third-party
+chess library.
+
+## Get the debug APK on a phone
+
+1. Open the repository's **Actions** tab and choose **Android build**.
+2. Select **Run workflow** (pushes to `main` also start a build).
+3. When the run finishes, open it and download `sica-chess-debug-apk`.
+4. Open the APK on the Android phone and approve installing apps from that
+   source if Android asks.
+
+The workflow runs the local unit tests, builds the debug APK, and keeps the
+artifact for three days.
+
+## Keep APK updates installable
+
+GitHub Actions secrets are used for a stable signing key; the keystore is not
+stored in the repository. Add these repository secrets in **Settings →
+Secrets and variables → Actions**:
+
+- `SICA_DEBUG_KEYSTORE_BASE64`
+- `SICA_DEBUG_STORE_PASSWORD`
+- `SICA_DEBUG_KEY_ALIAS`
+- `SICA_DEBUG_KEY_PASSWORD`
+
+Use the same keystore and alias for every build. If the secrets are not set,
+GitHub Actions uses Android's default debug signing key, which may change
+between hosted runners and can prevent an update from installing over an older
+APK.
+
+## Current build
+
+The current offline build includes legal move generation, a search-based
+computer opponent, on-device two-player play, a coach screen, game review,
+short lessons, and a tested mate puzzle set. The Firebase online service,
+nearby-phone networking, Secret Queen variant, and online leaderboard still
+need implementation and configuration.

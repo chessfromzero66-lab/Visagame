@@ -1,0 +1,50 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "com.my.sicachess"
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.my.sicachess"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+        testInstrumentationRunner "android.test.InstrumentationTestRunner"
+    }
+
+    signingConfigs {
+        releaseDebug {
+            def keyFile = System.getenv("SICA_KEYSTORE_FILE")
+            if (keyFile != null) {
+                storeFile file(keyFile)
+                storePassword System.getenv("SICA_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("SICA_KEY_ALIAS")
+                keyPassword System.getenv("SICA_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            if (System.getenv("SICA_KEYSTORE_FILE") != null) {
+                signingConfig signingConfigs.releaseDebug
+            }
+        }
+    }
+
+    testOptions {
+        unitTests.returnDefaultValues = true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    testImplementation "junit:junit:4.13.2"
+}
