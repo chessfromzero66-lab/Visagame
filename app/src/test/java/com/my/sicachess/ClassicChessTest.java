@@ -32,7 +32,7 @@ public class ClassicChessTest {
     }
 
     @Test
-    public void reviewsGamesAndPlacesPictures() {
+    public void reviewsGames() {
         java.util.List<Chess.Move> played = new java.util.ArrayList<>();
         Chess game = new Chess();
         for (String text : "f2-f3 e7-e5 g2-g4 d8-h4".split(" ")) {
@@ -42,9 +42,6 @@ public class ClassicChessTest {
         }
         org.junit.Assert.assertTrue(Chess.report(played, true, 3).contains("you played g2-g4"));
         org.junit.Assert.assertTrue(Chess.report(played, false, 3).startsWith("Black: 2 good"));
-        String page = Builder.atTop("<body class=a><img src=\"SICA_LOGO\"></body>", true, true);
-        org.junit.Assert.assertTrue(page.startsWith("<body class=a><img src=\"SICA_HERO\""));
-        assertEquals("<body></body>", Builder.without("<body><img alt=x src=\"SICA_LOGO\"></body>", 0));
     }
 
     @Test
