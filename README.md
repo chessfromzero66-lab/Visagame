@@ -1,14 +1,14 @@
-# Sica Chess
+# Visagames
 
-Sica Chess is a native Java Android app. The project uses Android Gradle Plugin
-8.5.2, Gradle 8.7, Java 17, minSdk 24, and targetSdk 34. It has no third-party
-chess library.
+Visagames is a native Java Android app containing Sica Chess, Pass the Bomb,
+and Secret Word. The project uses Android Gradle Plugin 8.5.2, Gradle 8.7,
+Java 17, minSdk 24, and targetSdk 34. It has no third-party chess library.
 
 ## Get the debug APK on a phone
 
 1. Open the repository's **Actions** tab and choose **Android build**.
 2. Select **Run workflow** (pushes to `main` also start a build).
-3. When the run finishes, open it and download `sica-chess-debug-apk`.
+3. When the run finishes, open it and download `visagames-debug-apk`.
 4. Open the APK on the Android phone and approve installing apps from that
    source if Android asks.
 
@@ -38,6 +38,30 @@ legal move generation, a search-based computer opponent, on-device two-player
 play, a coach screen, game review, short lessons, a tested mate-in-one and
 mate-in-two puzzle set, and a local K=32 Elo leaderboard. Pass the Bomb has
 Easy/Hard topics, a hidden random 1–300 second fuse, generated sound, mute,
-vibration, and replay. The Firebase online service,
-nearby-phone networking, Secret Queen variant, and online leaderboard still
-need implementation and configuration.
+vibration, named players, voice announcements, and replay. Secret Word includes
+pass-and-play and computer players, private word reveal, call-outs, a timer,
+manual counts, speech recognition when the phone supports it, and saved games.
+
+## Set up Firebase for Chess Online
+
+1. A parent creates a Firebase project and a Realtime Database.
+2. In Firebase Authentication, enable **Anonymous** sign-in.
+3. In the app, tap **Chess Online · Server setup**.
+4. Enter the Realtime Database URL (for example
+   `https://your-project-default-rtdb.firebaseio.com`) and the Firebase Web API
+   key from Project settings → General → Web API key.
+5. Tap **Save & test**. The app tests anonymous sign-in and a database read.
+   The database rules must permit the authenticated read for the test to pass.
+
+The app's Firebase screen saves the URL and web API key on the phone and tests
+anonymous sign-in and database access. Firebase chess matchmaking/game syncing,
+nearby-phone networking, the Secret Queen variant, and online leaderboard are
+not implemented yet. Do not put an Admin SDK credential or service-account key
+in the app.
+
+## Secret Word microphone
+
+The app asks for microphone permission only after a player turns the mic on.
+It prefers Android's on-device speech recognizer when the phone supports it.
+Otherwise the phone's configured speech service may process speech online.
+Use the manual count buttons if recognition is unavailable or not wanted.

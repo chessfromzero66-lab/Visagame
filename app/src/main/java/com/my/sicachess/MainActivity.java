@@ -12,6 +12,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.Spinner;
@@ -101,6 +102,21 @@ public final class MainActivity extends Activity {
         content.addView(passBomb, passBombParams);
         passBomb.setOnClickListener(v -> startActivity(
                 new android.content.Intent(this, PassBombActivity.class)));
+        Button secretWord = button("Play Secret Word");
+        secretWord.setTextSize(17);
+        secretWord.setBackground(roundBackground(0xff9a8cff, 16));
+        LinearLayout.LayoutParams secretWordParams = matchWrap();
+        secretWordParams.setMargins(0, 0, 0, dp(12));
+        content.addView(secretWord, secretWordParams);
+        secretWord.setOnClickListener(v -> startActivity(
+                new android.content.Intent(this, SecretWordActivity.class)));
+        Button serverSetup = button("Chess Online · Server setup");
+        serverSetup.setTextSize(15);
+        serverSetup.setBackground(roundBackground(0xff303746, 16));
+        LinearLayout.LayoutParams serverSetupParams = matchWrap();
+        serverSetupParams.setMargins(0, 0, 0, dp(12));
+        content.addView(serverSetup, serverSetupParams);
+        serverSetup.setOnClickListener(v -> showFirebaseSetup());
 
         TextView safety = text("Use a nickname online. Ask a parent before playing online. "
                 + "Do not use the coach or any help in a game against a real person.\n"
@@ -268,7 +284,7 @@ public final class MainActivity extends Activity {
             coachView.setText("Find the checkmate. Hint shows one winning move.");
         } else if (coach) scheduleCoachHint();
         else if (!local && !"Play computer".equals(mode)) {
-            statusView.setText(mode.equals("Online play") ? "Online play setup is not connected yet"
+            statusView.setText(mode.equals("Online play") ? "Add Firebase details in Chess Online · Server setup."
                     : mode.equals("Offline puzzles") ? "Puzzle pack is coming next" : "Choose a lesson");
         } else {
             refreshStatus();
@@ -730,11 +746,99 @@ public final class MainActivity extends Activity {
     }
 
     private void showOnlineSetupMessage() {
-        new AlertDialog.Builder(this)
-                .setTitle("Play safely online")
-                .setMessage("Online setup needs a parent to add Firebase details. Use a nickname, never your full real name, and ask a parent before playing online.")
-                .setPositiveButton("OK", null)
-                .show();
+        showFirebaseSetup();
+    }
+
+    private void showFirebaseSetup() {
+        FirebaseConfig config = new FirebaseConfig(this);
+        LinearLayout form = new LinearLayout(this);
+        form.setOrientation(LinearLayout.VERTICAL);
+        form.setPadding(dp(18), dp(12), dp(18), dp(4));
+        EditText databaseUrl = new EditText(this);
+        databaseUrl.setSingleLine(true);
+        databaseUrl.setHint("Firebase Realtime Database URL");
+        databaseUrl.setText(config.databaseUrl());
+        databaseUrl.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                | android.text.InputType.TYPE_TEXT_VARIATION_URI);
+        form.addView(databaseUrl, matchWrap());
+        EditText apiKey = new EditText(this);
+        apiKey.setSingleLine(true);
+        apiKey.setHint("Firebase Web API key");
+        apiKey.setText(config.webApiKey());
+        apiKey.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                | android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+        form.addView(apiKey, matchWrap());
+        EditText nickname = new EditText(this);
+        nickname.setSingleLine(true);
+        nickname.setHint("Nickname (up to 16 characters)");
+        nickname.setText(config.nickname());
+        nickname.setFilters(new android.text.InputFilter[] {new android.text.InputFilter.LengthFilter(16)});
+        form.addView(nickname, matchWrap());
+        TextView help = text("A parent should enter the Firebase URL and Web API key. "
+                + "Use a nickname, never a full real name.", 13, MUTED, false);
+        help.setPadding(0, dp(8), 0, 0);
+        form.addView(help, matchWrap());
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("Online play · Server setup")
+                .setView(form)
+                .setNegativeButton("Close", null)
+                .setNeutralButton("Save", null)
+                .setPositiveButton("Save & test", null)
+                .create();
+        dialog.setOnShowListener(ignored -> {
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {
+                try {
+                    validateAndSaveFirebase(config, databaseUrl, apiKey, nickname);
+                    statusView.setText("Firebase settings saved on this phone.");
+                    dialog.dismiss();
+                } catch (IllegalArgumentException ex) {
+                    databaseUrl.setError(ex.getMessage());
+                }
+            });
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+                try {
+                    validateAndSaveFirebase(config, databaseUrl, apiKey, nickname);
+                } catch (IllegalArgumentException ex) {
+                    databaseUrl.setError(ex.getMessage());
+                    return;
+                }
+                statusView.setText("Testing Firebase connection…");
+                engineWorker.execute(() -> {
+                    String outcome;
+                    try {
+                        outcome = config.verifyConnection();
+                    } catch (Exception ex) {
+                        outcome = ex.getMessage() == null ? "Firebase connection failed." : ex.getMessage();
+                    }
+                    String finalOutcome = outcome;
+                    mainHandler.post(() -> {
+                        statusView.setText(finalOutcome);
+                        new AlertDialog.Builder(this).setTitle("Firebase setup")
+                                .setMessage(finalOutcome).setPositiveButton("OK", null).show();
+                    });
+                });
+            });
+        });
+        dialog.show();
+    }
+
+    private void validateAndSaveFirebase(FirebaseConfig config, EditText databaseUrl,
+                                         EditText apiKey, EditText nickname) {
+        if (databaseUrl.getText().toString().trim().isEmpty()) {
+            databaseUrl.setError("Enter your Realtime Database URL.");
+            throw new IllegalArgumentException("Database URL is required.");
+        }
+        if (apiKey.getText().toString().trim().isEmpty()) {
+            apiKey.setError("Enter your Firebase Web API key.");
+            throw new IllegalArgumentException("Web API key is required.");
+        }
+        if (nickname.length() > 16) {
+            nickname.setError("Use 16 characters or fewer.");
+            throw new IllegalArgumentException("Nickname is too long.");
+        }
+        config.save(databaseUrl.getText().toString(), apiKey.getText().toString(),
+                nickname.getText().toString());
     }
 
     private void addLabel(LinearLayout parent, String label) {

@@ -120,4 +120,28 @@ public class ChessEngineTest {
         assertEquals(1200, RatingBook.updateRating(1200, 1200, 0.5));
         assertEquals(1184, RatingBook.updateRating(1200, 1200, 0.0));
     }
+
+    @Test
+    public void secretWordCalloutsAndCountingFollowRules() {
+        SecretWordRules.CalloutResult correct =
+                SecretWordRules.resolveCallout("Penguin!", "penguin", 2, true);
+        assertTrue(correct.targetEliminated);
+        assertEquals(2, correct.callerChances);
+        assertFalse(correct.callerEliminated);
+
+        SecretWordRules.CalloutResult firstWrong =
+                SecretWordRules.resolveCallout("parrot", "penguin", 2, true);
+        assertFalse(firstWrong.targetEliminated);
+        assertEquals(1, firstWrong.callerChances);
+        assertFalse(firstWrong.callerEliminated);
+
+        SecretWordRules.CalloutResult lastWrong =
+                SecretWordRules.resolveCallout("parrot", "penguin", 1, true);
+        assertEquals(0, lastWrong.callerChances);
+        assertTrue(lastWrong.callerEliminated);
+        assertEquals(2, SecretWordRules.countWordOccurrences(
+                "PENGUIN, a penguin-like toy, and penguin!", "penguin"));
+        assertEquals(1, SecretWordRules.winnerIndex(
+                new boolean[] {true, false, false}, new int[] {20, 2, 8}));
+    }
 }

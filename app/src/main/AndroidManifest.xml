@@ -1,5 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <application
         android:allowBackup="false"
         android:label="Visagames"
@@ -17,5 +19,9 @@
         <activity
             android:name=".PassBombActivity"
             android:exported="false" />
+        <activity
+            android:name=".SecretWordActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize" />
     </application>
 </manifest>

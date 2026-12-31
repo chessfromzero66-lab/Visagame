@@ -1,6 +1,7 @@
 package com.my.sicachess;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -8,6 +9,7 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.media.AudioManager;
 import android.media.ToneGenerator;
+import android.speech.tts.TextToSpeech;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -18,13 +20,20 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.animation.AccelerateDecelerateInterpolator;
 import android.view.animation.Animation;
+import android.view.animation.AlphaAnimation;
+import android.view.animation.AnimationSet;
 import android.view.animation.ScaleAnimation;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.Spinner;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.util.Random;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 
 public final class PassBombActivity extends Activity {
     private static final int BACKGROUND = 0xff101116;
@@ -78,6 +87,10 @@ public final class PassBombActivity extends Activity {
     private Button againButton;
     private BombView bombView;
     private ToneGenerator toneGenerator;
+    private TextToSpeech speaker;
+    private final List<String> players = new ArrayList<>();
+    private int holderIndex;
+    private TextView playersButton;
 
     private final Runnable tick = new Runnable() {
         @Override
@@ -112,6 +125,10 @@ public final class PassBombActivity extends Activity {
         getWindow().setStatusBarColor(BACKGROUND);
         getWindow().setNavigationBarColor(BACKGROUND);
         toneGenerator = new ToneGenerator(AudioManager.STREAM_MUSIC, 72);
+        restorePlayers();
+        speaker = new TextToSpeech(this, result -> {
+            if (result == TextToSpeech.SUCCESS) speaker.setLanguage(Locale.getDefault());
+        });
         buildScreen();
         chooseTopic(false);
     }
@@ -148,6 +165,15 @@ public final class PassBombActivity extends Activity {
         subtitle.setGravity(Gravity.CENTER);
         subtitle.setPadding(0, dp(7), 0, dp(17));
         page.addView(subtitle, matchWrap());
+
+        playersButton = text("Players · " + players.size() + "  ✎", 15, 0xffffffff, true);
+        playersButton.setGravity(Gravity.CENTER);
+        playersButton.setBackground(background(PANEL, 12));
+        playersButton.setMinHeight(dp(48));
+        playersButton.setOnClickListener(v -> showPlayersDialog());
+        LinearLayout.LayoutParams playersParams = matchWrap();
+        playersParams.bottomMargin = dp(12);
+        page.addView(playersButton, playersParams);
 
         LinearLayout difficultyRow = new LinearLayout(this);
         difficultyRow.setGravity(Gravity.CENTER);
@@ -208,7 +234,7 @@ public final class PassBombActivity extends Activity {
         controlsParams.topMargin = dp(6);
         page.addView(controls, controlsParams);
 
-        statusView = text("Ready? Gather everyone around!", 14, MUTED, false);
+        statusView = text("Ready? " + players.get(0) + " starts with the bomb.", 14, MUTED, false);
         statusView.setGravity(Gravity.CENTER);
         statusView.setPadding(0, dp(12), 0, dp(3));
         page.addView(statusView, matchWrap());
@@ -225,6 +251,7 @@ public final class PassBombActivity extends Activity {
 
     private void startRound(boolean chooseNewTopic) {
         if (chooseNewTopic) chooseTopic(true);
+        holderIndex = 0;
         roundRunning = true;
         exploded = false;
         handler.removeCallbacks(tick);
@@ -237,6 +264,7 @@ public final class PassBombActivity extends Activity {
                 + (long) (random.nextDouble() * (MAX_FUSE_MS - MIN_FUSE_MS + 1));
         fuseDeadline = SystemClock.elapsedRealtime() + fuseLength;
         statusView.setText("Keep it moving — no peeking!");
+        speak(players.get(holderIndex) + " starts. " + currentTopic + ".");
         updateControls();
         if (!muted) playTickTone();
         handler.postDelayed(tick, 850L);
@@ -246,6 +274,9 @@ public final class PassBombActivity extends Activity {
     private void passBomb() {
         if (!roundRunning) return;
         bombView.animatePass();
+        holderIndex = (holderIndex + 1) % players.size();
+        statusView.setText("Pass to " + players.get(holderIndex) + "!");
+        speak("Pass to " + players.get(holderIndex));
         if (!muted && toneGenerator != null) {
             toneGenerator.startTone(ToneGenerator.TONE_PROP_ACK, 160);
         }
@@ -260,7 +291,9 @@ public final class PassBombActivity extends Activity {
         bombView.setVisibility(View.VISIBLE);
         bombView.setExploded(true);
         bombView.stopPulse();
-        statusView.setText("The bomb went off! Who was holding it?");
+        bombView.animateExplosion();
+        statusView.setText("BOOM! " + players.get(holderIndex) + " is out!");
+        speak("Boom! " + players.get(holderIndex) + " is out!");
         updateControls();
         if (!muted && toneGenerator != null) {
             toneGenerator.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 700);
@@ -287,10 +320,118 @@ public final class PassBombActivity extends Activity {
         chooseTopic(true);
     }
 
+    private void showPlayersDialog() {
+        if (roundRunning || exploded) return;
+        LinearLayout form = new LinearLayout(this);
+        form.setOrientation(LinearLayout.VERTICAL);
+        form.setPadding(dp(18), dp(10), dp(18), 0);
+        TextView hint = text("Choose 2–10 players. Names must be unique.", 13, MUTED, false);
+        form.addView(hint);
+        String[] counts = new String[9];
+        for (int i = 0; i < counts.length; i++) counts[i] = (i + 2) + " players";
+        Spinner count = new android.widget.Spinner(this);
+        android.widget.ArrayAdapter<String> adapter = new android.widget.ArrayAdapter<>(
+                this, android.R.layout.simple_spinner_item, counts);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        count.setAdapter(adapter);
+        count.setSelection(Math.max(0, Math.min(8, players.size() - 2)));
+        form.addView(count, matchWrap());
+        LinearLayout names = new LinearLayout(this);
+        names.setOrientation(LinearLayout.VERTICAL);
+        form.addView(names, matchWrap());
+        List<EditText> fields = new ArrayList<>();
+        Runnable rebuildFields = () -> {
+            List<String> prior = new ArrayList<>();
+            for (EditText field : fields) prior.add(field.getText().toString());
+            names.removeAllViews();
+            fields.clear();
+            int amount = count.getSelectedItemPosition() + 2;
+            for (int i = 0; i < amount; i++) {
+                EditText input = new EditText(this);
+                input.setSingleLine(true);
+                input.setTextColor(0xffffffff);
+                input.setHintTextColor(MUTED);
+                input.setHint("Player " + (i + 1));
+                input.setText(i < prior.size() ? prior.get(i)
+                        : i < players.size() ? players.get(i) : "Player " + (i + 1));
+                input.setBackground(background(PANEL, 12));
+                input.setPadding(dp(12), 0, dp(12), 0);
+                LinearLayout.LayoutParams fieldParams = matchWrap();
+                fieldParams.topMargin = dp(5);
+                names.addView(input, fieldParams);
+                fields.add(input);
+            }
+        };
+        count.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
+                rebuildFields.run();
+            }
+            @Override
+            public void onNothingSelected(android.widget.AdapterView<?> parent) { }
+        });
+        rebuildFields.run();
+        AlertDialog dialog = new AlertDialog.Builder(this).setTitle("Pass the Bomb · Players")
+                .setView(form).setNegativeButton("Cancel", null)
+                .setPositiveButton("Save players", null).create();
+        dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener(v -> {
+                    List<String> next = new ArrayList<>();
+                    java.util.HashSet<String> unique = new java.util.HashSet<>();
+                    for (int i = 0; i < fields.size(); i++) {
+                        String name = fields.get(i).getText().toString().trim();
+                        if (name.isEmpty()) name = "Player " + (i + 1);
+                        if (!unique.add(name.toLowerCase(Locale.ROOT))) {
+                            fields.get(i).setError("Use a different name.");
+                            return;
+                        }
+                        next.add(name);
+                    }
+                    players.clear();
+                    players.addAll(next);
+                    holderIndex = 0;
+                    getPreferences(MODE_PRIVATE).edit().putString("bomb_players",
+                            joinNames(players)).apply();
+                    playersButton.setText("Players · " + players.size() + "  ✎");
+                    statusView.setText("Ready? " + players.get(0) + " starts with the bomb.");
+                    dialog.dismiss();
+                }));
+        dialog.show();
+    }
+
+    private void restorePlayers() {
+        String saved = getPreferences(MODE_PRIVATE).getString("bomb_players", "");
+        if (!saved.isEmpty()) {
+            for (String name : saved.split("\n")) if (!name.trim().isEmpty()) players.add(name.trim());
+        }
+        if (players.size() < 2) {
+            players.clear();
+            players.add("Player 1");
+            players.add("Player 2");
+        }
+        holderIndex = 0;
+    }
+
+    private String joinNames(List<String> names) {
+        StringBuilder joined = new StringBuilder();
+        for (String name : names) {
+            if (joined.length() > 0) joined.append('\n');
+            joined.append(name);
+        }
+        return joined.toString();
+    }
+
+    private void speak(String words) {
+        if (!muted && speaker != null) {
+            speaker.speak(words, TextToSpeech.QUEUE_FLUSH, null, "passbomb-" + System.currentTimeMillis());
+        }
+    }
+
     private void toggleMute() {
         muted = !muted;
         soundButton.setText(muted ? "🔇 Sound off" : "🔊 Sound on");
         if (muted && toneGenerator != null) toneGenerator.stopTone();
+        if (muted && speaker != null) speaker.stop();
     }
 
     private void chooseTopic(boolean avoidPrevious) {
@@ -357,6 +498,11 @@ public final class PassBombActivity extends Activity {
         if (toneGenerator != null) {
             toneGenerator.release();
             toneGenerator = null;
+        }
+        if (speaker != null) {
+            speaker.stop();
+            speaker.shutdown();
+            speaker = null;
         }
         super.onDestroy();
     }
@@ -441,6 +587,19 @@ public final class PassBombActivity extends Activity {
             startAnimation(pass);
         }
 
+        void animateExplosion() {
+            clearAnimation();
+            AnimationSet blast = new AnimationSet(true);
+            ScaleAnimation scale = new ScaleAnimation(0.65f, 1.18f, 0.65f, 1.18f,
+                    Animation.RELATIVE_TO_SELF, 0.5f, Animation.RELATIVE_TO_SELF, 0.5f);
+            AlphaAnimation flash = new AlphaAnimation(0.35f, 1f);
+            blast.addAnimation(scale);
+            blast.addAnimation(flash);
+            blast.setDuration(480L);
+            blast.setFillAfter(true);
+            startAnimation(blast);
+        }
+
         @Override
         protected void onDraw(Canvas canvas) {
             super.onDraw(canvas);
@@ -449,13 +608,26 @@ public final class PassBombActivity extends Activity {
             float radius = Math.min(getWidth(), getHeight()) * 0.34f;
             if (exploded) {
                 paint.setStyle(Paint.Style.FILL);
-                paint.setColor(0xffff753b);
-                canvas.drawCircle(cx, cy, radius * 1.18f, paint);
+                paint.setColor(0x55ffdb70);
+                canvas.drawCircle(cx, cy, radius * 1.42f, paint);
+                paint.setColor(0xffffd166);
+                for (int ray = 0; ray < 12; ray++) {
+                    double angle = Math.PI * 2 * ray / 12;
+                    float inner = radius * 0.92f;
+                    float outer = radius * (ray % 2 == 0 ? 1.5f : 1.28f);
+                    paint.setStrokeWidth(4 * density);
+                    canvas.drawLine(cx + (float) Math.cos(angle) * inner,
+                            cy + (float) Math.sin(angle) * inner,
+                            cx + (float) Math.cos(angle) * outer,
+                            cy + (float) Math.sin(angle) * outer, paint);
+                }
+                paint.setColor(0xccff753b);
+                canvas.drawCircle(cx, cy, radius * 1.12f, paint);
                 paint.setColor(0xff351420);
                 canvas.drawCircle(cx, cy, radius * 0.73f, paint);
                 paint.setTextAlign(Paint.Align.CENTER);
                 paint.setTypeface(Typeface.create("sans-serif-black", Typeface.BOLD));
-                paint.setTextSize(radius * 0.48f);
+                paint.setTextSize(radius * 0.43f);
                 paint.setColor(0xffffffff);
                 canvas.drawText("BOOM!", cx, cy + radius * 0.17f, paint);
                 return;
