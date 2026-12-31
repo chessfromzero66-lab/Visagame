@@ -48,6 +48,7 @@ public final class SecretWordActivity extends Activity {
     private static final int TEXT = 0xffffffff;
     private static final int MUTED = 0xffa7a9b5;
     private static final int PURPLE = 0xff9a8cff;
+    private static final int YELLOW = 0xffffd166;
     private static final String PREFS = "secret_word_match";
     private static final int REQUEST_AUDIO = 510;
     private static final int REQUEST_GUESS_AUDIO = 511;
