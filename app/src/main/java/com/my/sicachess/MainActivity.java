@@ -88,9 +88,9 @@ public final class MainActivity extends Activity {
         content.setPadding(dp(18), dp(14), dp(18), dp(24));
         scroll.addView(content);
 
-        TextView title = text("Sica Chess · சிகா செஸ்", 30, TEXT, true);
+        TextView title = text("Visagames", 30, TEXT, true);
         content.addView(title);
-        TextView subtitle = text("Play. Learn. Think ahead. · விளையாடு. கற்றுக்கொள். யோசி.", 15, MUTED, false);
+        TextView subtitle = text("Sica Chess · சிகா செஸ் — Play. Learn. Think ahead.", 15, MUTED, false);
         subtitle.setPadding(0, dp(1), 0, dp(16));
         content.addView(subtitle);
 
