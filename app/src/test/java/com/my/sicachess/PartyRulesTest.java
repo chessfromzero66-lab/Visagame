@@ -47,4 +47,17 @@ public class PartyRulesTest {
         assertEquals("Mr. White", PartyRules.undercoverWinner(u, new boolean[]{true, false, true, false}));
         assertTrue(PartyRules.sameWord(" Coffee! ", "coffee"));
     }
+
+    @Test
+    public void givesPoints() {
+        List<String> r = Arrays.asList(PartyRules.IMPOSTOR, PartyRules.PLAYER, PartyRules.PLAYER);
+        org.junit.Assert.assertArrayEquals(new int[]{0, 1, 1}, PartyRules.points(r, "The players"));
+        org.junit.Assert.assertArrayEquals(new int[]{2, 0, 0}, PartyRules.points(r, "The Impostor"));
+        List<String> w = Arrays.asList(PartyRules.WOLF, PartyRules.SEER, PartyRules.VILLAGER);
+        org.junit.Assert.assertArrayEquals(new int[]{0, 1, 1}, PartyRules.points(w, "Villagers"));
+        org.junit.Assert.assertArrayEquals(new int[]{1, 0, 0}, PartyRules.points(w, "Werewolves"));
+        List<String> u = Arrays.asList(PartyRules.UNDERCOVER, PartyRules.WHITE, PartyRules.CIVILIAN);
+        org.junit.Assert.assertArrayEquals(new int[]{0, 0, 1}, PartyRules.points(u, "Civilians"));
+        org.junit.Assert.assertArrayEquals(new int[]{0, 2, 0}, PartyRules.points(u, "Mr. White"));
+    }
 }

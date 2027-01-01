@@ -23,13 +23,14 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Random;
 
-/** Werewolf, Spy Hunt, Undercover and Hidden Faker on one phone that is passed round. */
+/** Five party games on one phone that is passed round, with names and points shared between them. */
 public class PartyActivity extends Activity {
-    static final String[] NAMES = {"Werewolf", "Spy Hunt", "Undercover / Mr. White", "Hidden Faker"};
-    static final String[] RULES = {HowTo.WEREWOLF, HowTo.SPY, HowTo.UNDERCOVER, HowTo.FAKER};
-    private static final int[] MIN = {5, 3, 4, 3};
-    private static final int[] MAX = {12, 10, 12, 10};
-    private static final int WOLVES = 0, SPY = 1, UNDER = 2, FAKE = 3;
+    static final String[] NAMES = {"Werewolf", "Spy Hunt", "Undercover / Mr. White", "Hidden Faker", "Impostor"};
+    static final String[] RULES = {HowTo.WEREWOLF + HowTo.SCORING, HowTo.SPY + HowTo.SCORING,
+            HowTo.UNDERCOVER + HowTo.SCORING, HowTo.FAKER + HowTo.SCORING, HowTo.IMPOSTOR + HowTo.SCORING};
+    private static final int[] MIN = {5, 3, 4, 3, 3};
+    private static final int[] MAX = {10, 10, 10, 10, 10};
+    private static final int WOLVES = 0, SPY = 1, UNDER = 2, FAKE = 3, IMPOSTOR = 4;
 
     private static final String[] PLACES = {"Airport", "Bank", "Beach", "Bus stand", "Circus", "Cinema",
             "School", "Hospital", "Hotel", "Library", "Temple", "Market", "Zoo", "Museum", "Restaurant",
@@ -67,7 +68,8 @@ public class PartyActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         game = getIntent().getIntExtra("game", 0);
-        count = Math.max(MIN[game], 5);
+        count = Math.max(MIN[game], Math.min(MAX[game],
+                getSharedPreferences("party", MODE_PRIVATE).getInt("count", 5)));
         muted = getSharedPreferences("party", MODE_PRIVATE).getBoolean("muted", false);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         setup();
@@ -190,10 +192,13 @@ public class PartyActivity extends Activity {
         List<EditText> fields = new ArrayList<>();
         button("− One player less", () -> resize(fields, -1));
         button("+ One more player", () -> resize(fields, 1));
-        String[] kept = getSharedPreferences("party", MODE_PRIVATE).getString("names", "").split("\n");
+        if (names.isEmpty()) {
+            String kept = getSharedPreferences("party", MODE_PRIVATE).getString("names", "");
+            if (!kept.isEmpty()) java.util.Collections.addAll(names, kept.split("\n", -1));
+        }
         for (int i = 0; i < count; i++) {
-            String value = i < names.size() ? names.get(i) : i < kept.length ? kept[i] : "";
-            fields.add(input("Player " + (i + 1), value));
+            String value = i < names.size() ? names.get(i) : "";
+            fields.add(nameRow(i, value, fields));
         }
         if (game == UNDER) button("Mr. White players: " + whites, () -> {
             keepNames(fields);
@@ -219,10 +224,48 @@ public class PartyActivity extends Activity {
             getSharedPreferences("party", MODE_PRIVATE).edit().putBoolean("muted", muted).apply();
             setup();
         });
+        button("Scores and End session", () -> {
+            keepNames(fields);
+            podium(false);
+        });
         button("Start game", 0xff28785d, () -> {
             keepNames(fields);
             start();
         });
+    }
+
+    private EditText nameRow(int at, String value, List<EditText> fields) {
+        LinearLayout row = new LinearLayout(this);
+        EditText field = new EditText(this);
+        field.setHint("Player " + (at + 1));
+        field.setText(value);
+        field.setTextColor(0xffffffff);
+        field.setHintTextColor(0xff8c93a5);
+        field.setSingleLine();
+        row.addView(field, new LinearLayout.LayoutParams(0, dp(48), 1));
+        Button up = new Button(this);
+        up.setText("▲");
+        up.setEnabled(at > 0);
+        up.setOnClickListener(v -> {
+            keepNames(fields);
+            java.util.Collections.swap(names, at, at - 1);
+            saveNames();
+            setup();
+        });
+        row.addView(up, new LinearLayout.LayoutParams(dp(52), dp(48)));
+        Button remove = new Button(this);
+        remove.setText("✕");
+        remove.setEnabled(count > MIN[game]);
+        remove.setOnClickListener(v -> {
+            keepNames(fields);
+            names.remove(at);
+            count--;
+            saveNames();
+            setup();
+        });
+        row.addView(remove, new LinearLayout.LayoutParams(dp(52), dp(48)));
+        page.addView(row);
+        return field;
     }
 
     private void resize(List<EditText> fields, int by) {
@@ -238,7 +281,12 @@ public class PartyActivity extends Activity {
             if (i < names.size()) names.set(i, name);
             else names.add(name);
         }
-        getSharedPreferences("party", MODE_PRIVATE).edit().putString("names", String.join("\n", names)).apply();
+        saveNames();
+    }
+
+    private void saveNames() {
+        getSharedPreferences("party", MODE_PRIVATE).edit().putString("names", String.join("\n", names))
+                .putInt("count", count).apply();
     }
 
     private String name(int i) {
@@ -268,6 +316,10 @@ public class PartyActivity extends Activity {
             int first = random.nextInt(2);
             word = pair[first];
             otherWord = pair[1 - first];
+        } else if (game == IMPOSTOR) {
+            roles = PartyRules.oneOdd(count, PartyRules.IMPOSTOR, PartyRules.PLAYER, random);
+            topic = TOPICS[random.nextInt(TOPICS.length)];
+            word = topic[1 + random.nextInt(16)];
         } else {
             roles = PartyRules.oneOdd(count, PartyRules.FAKER, PartyRules.PLAYER, random);
             topic = TOPICS[random.nextInt(TOPICS.length)];
@@ -311,6 +363,9 @@ public class PartyActivity extends Activity {
             // Civilians and Undercover are not told which they are.
             say(role.equals(PartyRules.WHITE) ? "You are Mr. White. You have no word."
                     : "Your word: " + (role.equals(PartyRules.CIVILIAN) ? word : otherWord), 22);
+        } else if (game == IMPOSTOR) {
+            say("Topic: " + topic[0], 18);
+            say(role.equals(PartyRules.IMPOSTOR) ? "You are the IMPOSTOR. Blend in!" : "Secret word: " + word, 22);
         } else {
             say("Topic: " + topic[0], 18);
             say(role.equals(PartyRules.FAKER) ? "You are the FAKER. Blend in!" : "Secret word marked below.", 20);
@@ -321,6 +376,7 @@ public class PartyActivity extends Activity {
             else if (game == WOLVES) night();
             else if (game == SPY) questions();
             else if (game == UNDER) clues();
+            else if (game == IMPOSTOR) impostorClues();
             else fakerClues();
         });
     }
@@ -553,6 +609,82 @@ public class PartyActivity extends Activity {
         }));
     }
 
+    // ---- Impostor ----
+
+    private void impostorClues() {
+        screen("Topic: " + topic[0]);
+        say("Give clues in this order:", 16);
+        int first = random.nextInt(count);
+        for (int k = 0; k < count; k++) say("• " + name((first + k) % count), 18);
+        timer();
+        button("Vote now", 0xff28785d, () -> vote(chosen -> results(
+                chosen >= 0 && roles.get(chosen).equals(PartyRules.IMPOSTOR) ? "The players" : "The Impostor")));
+    }
+
+    // ---- points ----
+
+    private org.json.JSONObject scores() {
+        try {
+            return new org.json.JSONObject(getSharedPreferences("party", MODE_PRIVATE).getString("scores", "{}"));
+        } catch (org.json.JSONException e) {
+            return new org.json.JSONObject();
+        }
+    }
+
+    /** Adds this round's points and remembers who won it. */
+    private int[] score(String winner) {
+        int[] won = PartyRules.points(roles, winner);
+        org.json.JSONObject all = scores();
+        try {
+            for (int i = 0; i < count; i++) all.put(name(i), all.optInt(name(i)) + won[i]);
+        } catch (org.json.JSONException ignored) { }
+        android.content.SharedPreferences store = getSharedPreferences("party", MODE_PRIVATE);
+        int played = store.getInt("played", 0) + 1;
+        store.edit().putString("scores", all.toString()).putInt("played", played)
+                .putString("history", store.getString("history", "")
+                        + "Round " + played + ": " + NAMES[game] + ", " + winner + " won\n").apply();
+        return won;
+    }
+
+    private void ranking() {
+        org.json.JSONObject all = scores();
+        List<String> who = new ArrayList<>();
+        java.util.Iterator<String> keys = all.keys();
+        while (keys.hasNext()) who.add(keys.next());
+        who.sort((x, y) -> all.optInt(y) - all.optInt(x));
+        int place = 0, last = -1;
+        for (int i = 0; i < who.size(); i++) {
+            int points = all.optInt(who.get(i));
+            if (points != last) place = i + 1;
+            last = points;
+            String medal = place == 1 ? "🥇 " : place == 2 ? "🥈 " : place == 3 ? "🥉 " : place + ". ";
+            say(medal + who.get(i) + ": " + points, 18);
+        }
+        if (who.isEmpty()) say("No points yet.", 16);
+    }
+
+    private void podium(boolean ended) {
+        playing = false;
+        screen(ended ? "Final results" : "Scores");
+        ranking();
+        String history = getSharedPreferences("party", MODE_PRIVATE).getString("history", "");
+        if (!history.isEmpty()) say("\n" + history, 14);
+        if (ended) {
+            button("New session", 0xff28785d, () -> {
+                clearSession();
+                setup();
+            });
+        } else {
+            button("Back", 0xff28785d, this::setup);
+            button("End session", 0xffb45309, () -> podium(true));
+        }
+    }
+
+    private void clearSession() {
+        getSharedPreferences("party", MODE_PRIVATE).edit().remove("scores").remove("history")
+                .remove("played").apply();
+    }
+
     // ---- results ----
 
     private void results(String winner) {
@@ -562,8 +694,15 @@ public class PartyActivity extends Activity {
         if (game == SPY) say("Place: " + word, 18);
         if (game == UNDER) say("Civilians: " + word + "\nUndercover: " + otherWord, 18);
         if (game == FAKE) say("Secret word: " + word, 18);
-        for (int i = 0; i < count; i++) say(name(i) + ": " + roles.get(i) + (out[i] ? " (out)" : ""), 16);
-        button("Rematch", 0xff28785d, this::start);
+        if (game == IMPOSTOR) say("Secret word: " + word, 18);
+        int[] won = score(winner);
+        for (int i = 0; i < count; i++) {
+            say(name(i) + ": " + roles.get(i) + (out[i] ? " (out)" : "") + (won[i] > 0 ? "  +" + won[i] : ""), 16);
+        }
+        say("Total points", 20);
+        ranking();
+        button("Next round", 0xff28785d, this::start);
+        button("End session", 0xffb45309, () -> podium(true));
         button("Change players", this::setup);
         button("Switch game", this::finish);
     }

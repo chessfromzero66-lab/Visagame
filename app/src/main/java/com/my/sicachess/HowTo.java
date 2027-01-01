@@ -21,7 +21,7 @@ final class HowTo {
             + "Secret Queen: each side secretly picks one pawn that can also move like a queen. "
             + "It shows itself when it uses that power.\n\n"
             + "Do not use hints or the coach against a real person.";
-    static final String WEREWOLF = "Players: 5 to 12\n\n"
+    static final String WEREWOLF = "Players: 5 to 10\n\n"
             + "1. Each player secretly sees a role: Werewolf, Villager, Seer or Doctor.\n"
             + "2. Night: pass the phone round. Werewolves pick a victim, the Seer checks one player, "
             + "the Doctor protects one player. Villagers just tap.\n"
@@ -34,7 +34,7 @@ final class HowTo {
             + "3. The Spy may stop the game at any time and guess the place.\n"
             + "4. Or vote for who you think the Spy is.\n"
             + "5. Players win by voting out the Spy. The Spy wins by guessing the place, or if the vote is wrong.";
-    static final String UNDERCOVER = "Players: 4 to 12\n\n"
+    static final String UNDERCOVER = "Players: 4 to 10\n\n"
             + "1. Civilians get one word. Undercover players get a similar word. Mr. White gets no word.\n"
             + "2. Each player says one word or short phrase as a clue.\n"
             + "3. Talk, then vote one player out.\n"
@@ -46,6 +46,14 @@ final class HowTo {
             + "3. Talk and vote for the Faker.\n"
             + "4. A caught Faker can still win by picking the secret word from the grid.\n"
             + "5. Players win only if they catch the Faker and the guess is wrong.";
+
+    static final String IMPOSTOR = "Players: 3 to 10\n\n"
+            + "1. Everyone sees the topic. All except one Impostor also see the secret word.\n"
+            + "2. Take turns giving clues about the word without making it too obvious.\n"
+            + "3. Vote for the odd one out.\n"
+            + "4. If the Impostor is caught, everyone else scores. If not, the Impostor scores.";
+    static final String SCORING = "\n\nPoints: winners get 1 each, and a hidden player who wins gets 2. "
+            + "Rounds go on until you tap End session.";
 
     static void show(Activity activity, String game, String rules, Runnable play) {
         new AlertDialog.Builder(activity)

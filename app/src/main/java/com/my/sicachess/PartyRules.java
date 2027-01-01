@@ -9,7 +9,35 @@ import java.util.Random;
 final class PartyRules {
     static final String WOLF = "Werewolf", SEER = "Seer", DOCTOR = "Doctor", VILLAGER = "Villager",
             SPY = "Spy", CIVILIAN = "Civilian", UNDERCOVER = "Undercover", WHITE = "Mr. White",
-            FAKER = "Faker", PLAYER = "Player";
+            FAKER = "Faker", PLAYER = "Player",
+            IMPOSTOR = "Impostor";
+
+    /**
+     * Points for one round. Each player on a winning team gets 1. A hidden player who wins
+     * (Spy, Faker, Impostor, Undercover or Mr. White) gets 2.
+     */
+    static int[] points(List<String> roles, String winner) {
+        int[] points = new int[roles.size()];
+        for (int i = 0; i < points.length; i++) {
+            String role = roles.get(i);
+            boolean hidden = role.equals(SPY) || role.equals(FAKER) || role.equals(IMPOSTOR)
+                    || role.equals(UNDERCOVER) || role.equals(WHITE);
+            boolean won;
+            switch (winner) {
+                case "Werewolves": won = role.equals(WOLF); break;
+                case "Villagers": won = !role.equals(WOLF); break;
+                case "Civilians": won = role.equals(CIVILIAN); break;
+                case "Undercover": won = role.equals(UNDERCOVER); break;
+                case "Mr. White": won = role.equals(WHITE); break;
+                case "The Spy":
+                case "The Faker":
+                case "The Impostor": won = hidden; break;
+                default: won = !hidden;
+            }
+            points[i] = won ? (hidden ? 2 : 1) : 0;
+        }
+        return points;
+    }
 
     static List<String> werewolfRoles(int players, Random random) {
         List<String> roles = new ArrayList<>();

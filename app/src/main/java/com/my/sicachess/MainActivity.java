@@ -110,7 +110,7 @@ public final class MainActivity extends Activity {
         content.addView(secretWord, secretWordParams);
         secretWord.setOnClickListener(v -> HowTo.show(this, "Secret Word", HowTo.SECRET_WORD,
                 () -> startActivity(new android.content.Intent(this, SecretWordActivity.class))));
-        int[] colors = {0xff9f1239, 0xff0f766e, 0xff6d28d9, 0xffb45309};
+        int[] colors = {0xff9f1239, 0xff0f766e, 0xff6d28d9, 0xffb45309, 0xff1d4ed8};
         for (int i = 0; i < PartyActivity.NAMES.length; i++) {
             int game = i;
             Button party = button("Play " + PartyActivity.NAMES[i]);
