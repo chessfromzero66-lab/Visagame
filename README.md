@@ -42,6 +42,8 @@ and Ladders, and Dots and Boxes.
 You can play against the computer in Pass the Bomb, Quiz Battle, Word Chain,
 Pallanguzhi, Snakes and Ladders, Dots and Boxes, Secret Word and chess.
 
+History games: Who Am I?, Timeline Race, History Quiz Battle and Map Hunt.
+
 Chess also has Secret Queen, two-phone play, online play with an online
 leaderboard (needs the Firebase setup and the rules in
 `app/src/main/assets/online-rules.json`), and puzzles.

@@ -91,6 +91,22 @@ final class HowTo {
             + "2. If you close a box it is yours, and you go again.\n"
             + "3. When all boxes are taken, most boxes wins.";
 
+    static final String WHOAMI = "Players: 2 to 8, or you against the computer\n\n"
+            + "1. Read the clue and choose the person.\n"
+            + "2. Right on the first clue is 3 points, on the second 2, on the third 1.\n"
+            + "3. Each player gets 5 turns. Most points wins.";
+    static final String TIMELINE = "Players: 2 to 8, or you against the computer\n\n"
+            + "1. Tap four events from the oldest to the newest.\n"
+            + "2. Each event in its right place is 1 point.\n"
+            + "3. Each player gets 3 turns. Most points wins.";
+    static final String HISTORY_QUIZ = "Players: 2 to 8, or you against the computer\n\n"
+            + "1. Take turns. Each player gets 5 history questions.\n"
+            + "2. Choose within 20 seconds. Most correct answers wins.";
+    static final String MAP = "Players: 2 to 8, or you against the computer\n\n"
+            + "1. Read the name of a famous place.\n"
+            + "2. Choose the Indian state where it is.\n"
+            + "3. Each player gets 5 turns. Most points wins.";
+
     static void show(Activity activity, String game, String rules, Runnable play) {
         new AlertDialog.Builder(activity)
                 .setTitle("How to Play: " + game)
