@@ -100,24 +100,37 @@ public final class MainActivity extends Activity {
         LinearLayout.LayoutParams passBombParams = matchWrap();
         passBombParams.setMargins(0, 0, 0, dp(12));
         content.addView(passBomb, passBombParams);
-        passBomb.setOnClickListener(v -> startActivity(
-                new android.content.Intent(this, PassBombActivity.class)));
+        passBomb.setOnClickListener(v -> HowTo.show(this, "Pass the Bomb", HowTo.PASS_BOMB,
+                () -> startActivity(new android.content.Intent(this, PassBombActivity.class))));
         Button secretWord = button("Play Secret Word");
         secretWord.setTextSize(17);
         secretWord.setBackground(roundBackground(0xff9a8cff, 16));
         LinearLayout.LayoutParams secretWordParams = matchWrap();
         secretWordParams.setMargins(0, 0, 0, dp(12));
         content.addView(secretWord, secretWordParams);
-        secretWord.setOnClickListener(v -> startActivity(
-                new android.content.Intent(this, SecretWordActivity.class)));
+        secretWord.setOnClickListener(v -> HowTo.show(this, "Secret Word", HowTo.SECRET_WORD,
+                () -> startActivity(new android.content.Intent(this, SecretWordActivity.class))));
+        int[] colors = {0xff9f1239, 0xff0f766e, 0xff6d28d9, 0xffb45309};
+        for (int i = 0; i < PartyActivity.NAMES.length; i++) {
+            int game = i;
+            Button party = button("Play " + PartyActivity.NAMES[i]);
+            party.setTextSize(17);
+            party.setBackground(roundBackground(colors[i], 16));
+            LinearLayout.LayoutParams partyParams = matchWrap();
+            partyParams.setMargins(0, 0, 0, dp(12));
+            content.addView(party, partyParams);
+            party.setOnClickListener(v -> HowTo.show(this, PartyActivity.NAMES[game], PartyActivity.RULES[game],
+                    () -> startActivity(new android.content.Intent(this, PartyActivity.class)
+                            .putExtra("game", game))));
+        }
         Button moreChess = button("Chess: Secret Queen · Online · Two phones");
         moreChess.setTextSize(16);
         moreChess.setBackground(roundBackground(0xff2563eb, 16));
         LinearLayout.LayoutParams moreChessParams = matchWrap();
         moreChessParams.setMargins(0, 0, 0, dp(12));
         content.addView(moreChess, moreChessParams);
-        moreChess.setOnClickListener(v -> startActivity(
-                new android.content.Intent(this, ChessActivity.class)));
+        moreChess.setOnClickListener(v -> HowTo.show(this, "Chess", HowTo.CHESS,
+                () -> startActivity(new android.content.Intent(this, ChessActivity.class))));
         Button serverSetup = button("Chess Online · Server setup");
         serverSetup.setTextSize(15);
         serverSetup.setBackground(roundBackground(0xff303746, 16));
