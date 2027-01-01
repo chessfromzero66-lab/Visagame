@@ -36,6 +36,9 @@ APK.
 Five pass-and-play party games are included: Werewolf, Spy Hunt,
 Undercover / Mr. White, Hidden Faker and Impostor, with shared names and points. Every game shows How to Play first.
 
+More games: Forbidden Words, Quiz Battle, Word Chain, Pallanguzhi, Snakes
+and Ladders, and Dots and Boxes.
+
 Chess also has Secret Queen, two-phone play, online play with an online
 leaderboard (needs the Firebase setup and the rules in
 `app/src/main/assets/online-rules.json`), and puzzles.

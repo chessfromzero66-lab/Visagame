@@ -131,6 +131,23 @@ public final class MainActivity extends Activity {
         content.addView(moreChess, moreChessParams);
         moreChess.setOnClickListener(v -> HowTo.show(this, "Chess", HowTo.CHESS,
                 () -> startActivity(new android.content.Intent(this, ChessActivity.class))));
+        String[][] newer = {WordGameActivity.NAMES, BoardGameActivity.NAMES};
+        String[][] newerRules = {WordGameActivity.RULES, BoardGameActivity.RULES};
+        Class<?>[] screens = {WordGameActivity.class, BoardGameActivity.class};
+        int[] shades = {0xff0369a1, 0xff4d7c0f};
+        for (int kind = 0; kind < 2; kind++) {
+            for (int i = 0; i < newer[kind].length; i++) {
+                int k = kind, which = i;
+                Button game = button("Play " + newer[k][which]);
+                game.setTextSize(17);
+                game.setBackground(roundBackground(shades[k], 16));
+                LinearLayout.LayoutParams gameParams = matchWrap();
+                gameParams.setMargins(0, 0, 0, dp(12));
+                content.addView(game, gameParams);
+                game.setOnClickListener(v -> HowTo.show(this, newer[k][which], newerRules[k][which],
+                        () -> startActivity(new android.content.Intent(this, screens[k]).putExtra("game", which))));
+            }
+        }
         Button winners = button("🏆 Winners board");
         winners.setTextSize(16);
         LinearLayout.LayoutParams winnersParams = matchWrap();

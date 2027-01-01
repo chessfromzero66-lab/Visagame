@@ -55,6 +55,39 @@ final class HowTo {
     static final String SCORING = "\n\nPoints: winners get 1 each, and a hidden player who wins gets 2. "
             + "Rounds go on until you tap End session.";
 
+    static final String FORBIDDEN = "Players: 4 to 8\n\n"
+            + "1. Take the phone one at a time.\n"
+            + "2. Describe the word so the others can guess it.\n"
+            + "3. Do not say the listed words or the word itself.\n"
+            + "4. Each guess is 1 point. Saying a forbidden word loses 1.\n"
+            + "5. After everyone has had 60 seconds, most points wins.";
+    static final String QUIZ = "Players: 2 to 8\n\n"
+            + "1. Take turns. Each player gets 5 questions.\n"
+            + "2. Choose an answer within 20 seconds.\n"
+            + "3. Most correct answers wins.";
+    static final String CHAIN = "Players: 2 to 8\n\n"
+            + "1. Type an English word that starts with the last letter of the word before.\n"
+            + "2. No word may be used twice. You have 30 seconds.\n"
+            + "3. If time runs out you are out. Others can also reject a word that is not real.\n"
+            + "4. The last player left wins.";
+    static final String PALLANGUZHI = "Players: 2 (one simple round; village rules differ)\n\n"
+            + "1. Each side has 7 pits with 5 seeds.\n"
+            + "2. Tap your pit. Its seeds go one by one into the next pits.\n"
+            + "3. Then the seeds of the following pit are picked up and moved on.\n"
+            + "4. When the following pit is empty, you take the seeds of the pit after it.\n"
+            + "5. A pit that reaches 4 seeds is taken at once (pasu).\n"
+            + "6. The game ends when a player cannot move. Seeds left go to the side they are on. Most seeds wins.";
+    static final String SNAKES = "Players: 2 to 4\n\n"
+            + "1. Roll the dice and move forward.\n"
+            + "2. Green lines are ladders and take you up. Red lines are snakes and take you down. "
+            + "The round dot is where each one starts.\n"
+            + "3. A six gives another roll.\n"
+            + "4. Reach square 100 with the exact number to win.";
+    static final String DOTS = "Players: 2 to 4\n\n"
+            + "1. Take turns drawing one line between two dots.\n"
+            + "2. If you close a box it is yours, and you go again.\n"
+            + "3. When all boxes are taken, most boxes wins.";
+
     static void show(Activity activity, String game, String rules, Runnable play) {
         new AlertDialog.Builder(activity)
                 .setTitle("How to Play: " + game)
