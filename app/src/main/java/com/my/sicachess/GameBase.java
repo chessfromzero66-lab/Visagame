@@ -5,6 +5,8 @@ import android.app.AlertDialog;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.CountDownTimer;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.EditText;
@@ -24,12 +26,28 @@ abstract class GameBase extends Activity {
     boolean playing;
     LinearLayout page;
     private CountDownTimer clock;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    /** One person against the computer: every seat after the first is a computer. */
+    boolean computer;
 
     abstract String game();
     abstract String rules();
     abstract int min();
     abstract int max();
     abstract void start();
+
+    boolean computerAllowed() {
+        return true;
+    }
+
+    final boolean isBot(int player) {
+        return computer && player > 0;
+    }
+
+    /** A computer player's move, after a short pause. Leaving the screen cancels it. */
+    final void later(Runnable move) {
+        handler.postDelayed(move, 1200);
+    }
 
     @Override
     protected void onCreate(Bundle state) {
@@ -53,6 +71,7 @@ abstract class GameBase extends Activity {
     @Override
     protected void onDestroy() {
         stopClock();
+        handler.removeCallbacksAndMessages(null);
         super.onDestroy();
     }
 
@@ -62,6 +81,7 @@ abstract class GameBase extends Activity {
 
     final void screen(String title) {
         stopClock();
+        handler.removeCallbacksAndMessages(null);
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         scroll.setBackgroundColor(0xff12151d);
@@ -128,7 +148,16 @@ abstract class GameBase extends Activity {
         String[] saved = kept.split("\n", -1);
         say("Players: " + count, 18);
         List<EditText> fields = new ArrayList<>();
-        for (int i = 0; i < count; i++) {
+        if (computerAllowed()) {
+            button(computer ? "🤖 Play against the computer: ON" : "🤖 Play against the computer: OFF",
+                    computer ? 0xff7c3aed : 0xff303746, () -> {
+                        keep(fields);
+                        computer = !computer;
+                        setup();
+                    });
+            if (computer) say("You are player 1. The other " + (count - 1) + " are computers.", 14);
+        }
+        for (int i = 0; i < (computer ? 1 : count); i++) {
             EditText field = new EditText(this);
             field.setHint("Player " + (i + 1));
             field.setText(i < names.size() ? names.get(i) : i < saved.length ? saved[i] : "");
@@ -144,6 +173,12 @@ abstract class GameBase extends Activity {
         }
         button("Start game", 0xff28785d, () -> {
             keep(fields);
+            if (computer) {
+                String me = names.get(0);
+                names.clear();
+                names.add(me);
+                for (int i = 1; i < count; i++) names.add("Computer " + i);
+            }
             for (int i = 0; i < names.size(); i++) {
                 for (int j = 0; j < i; j++) {
                     if (names.get(i).equalsIgnoreCase(names.get(j))) {
@@ -186,7 +221,7 @@ abstract class GameBase extends Activity {
         boolean draw = top.size() > 1;
         screen(draw ? "It is a draw!" : "🏆 " + top.get(0) + " wins!");
         if (draw) say("Draw between " + String.join(", ", top), 18);
-        else Winners.add(this, top.get(0));
+        else if (!isBot(names.indexOf(top.get(0)))) Winners.add(this, top.get(0));
         for (int i = 0; i < scores.length; i++) say(names.get(i) + ": " + scores[i] + " " + what, 18);
         again();
     }

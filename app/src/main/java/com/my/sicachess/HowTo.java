@@ -33,7 +33,8 @@ final class HowTo {
             + "2. Take turns asking each other questions about the place. Do not make it too obvious.\n"
             + "3. The Spy may stop the game at any time and guess the place.\n"
             + "4. Or vote for who you think the Spy is.\n"
-            + "5. Players win by voting out the Spy. The Spy wins by guessing the place, or if the vote is wrong.";
+            + "5. Players win by voting out the Spy. The Spy wins by guessing the place, or if the vote is wrong.\n"
+            + "6. If a player who is not the Spy taps \"I am the Spy\", the players lose the round.";
     static final String UNDERCOVER = "Players: 4 to 10\n\n"
             + "1. Civilians get one word. Undercover players get a similar word. Mr. White gets no word.\n"
             + "2. Each player says one word or short phrase as a clue.\n"
@@ -55,7 +56,7 @@ final class HowTo {
     static final String SCORING = "\n\nPoints: winners get 1 each, and a hidden player who wins gets 2. "
             + "Rounds go on until you tap End session.";
 
-    static final String FORBIDDEN = "Players: 4 to 8\n\n"
+    static final String FORBIDDEN = "Players: 2 to 8. There is no skip\n\n"
             + "1. Take the phone one at a time.\n"
             + "2. Describe the word so the others can guess it.\n"
             + "3. Do not say the listed words or the word itself.\n"
@@ -68,8 +69,10 @@ final class HowTo {
     static final String CHAIN = "Players: 2 to 8\n\n"
             + "1. Type an English word that starts with the last letter of the word before.\n"
             + "2. No word may be used twice. You have 30 seconds.\n"
-            + "3. If time runs out you are out. Others can also reject a word that is not real.\n"
-            + "4. The last player left wins.";
+            + "3. If time runs out you are out.\n"
+            + "4. Others can tap \"not a real word\". SicaGames checks its word list: if the word is not there, "
+            + "the writer is out. Names of people and places do not count.\n"
+            + "5. The last player left wins. You can also play against the computer.";
     static final String PALLANGUZHI = "Players: 2 (one simple round; village rules differ)\n\n"
             + "1. Each side has 7 pits with 5 seeds.\n"
             + "2. Tap your pit. Its seeds go one by one into the next pits.\n"

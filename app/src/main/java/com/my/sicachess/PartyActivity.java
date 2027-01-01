@@ -542,6 +542,44 @@ public class PartyActivity extends Activity {
         button("Who asks next?", () -> asker.setText(name(random.nextInt(count)) + " asks next."));
         button("I am the Spy: guess the place", 0xffb45309, () -> {
             stopClock();
+            String[] who = new String[count];
+            for (int i = 0; i < count; i++) who[i] = name(i);
+            new AlertDialog.Builder(this).setTitle("Who is guessing?")
+                    .setItems(who, (d, i) -> claim(i))
+                    .setOnCancelListener(d -> questions()).show();
+        });
+        button("Vote for the Spy", 0xff28785d, () -> vote(chosen -> {
+            if (chosen >= 0) out[chosen] = true;
+            results(chosen >= 0 && roles.get(chosen).equals(PartyRules.SPY) ? "The players" : "The Spy");
+        }));
+    }
+
+    /** Someone says "I am the Spy". A player who is not the Spy loses the round at once. */
+    private void claim(int player) {
+        new AlertDialog.Builder(this).setTitle(name(player) + ", are you sure?")
+                .setMessage("If you are not the Spy, your side loses this round.")
+                .setNegativeButton("Back", (d, w) -> questions())
+                .setOnCancelListener(d -> questions())
+                .setPositiveButton("I am the Spy", (d, w) -> {
+                    if (!roles.get(player).equals(PartyRules.SPY)) {
+                        out[player] = true;
+                        results("The Spy");
+                        page.addView(note(name(player) + " was not the Spy."), 1);
+                        return;
+                    }
+                    guessPlace();
+                }).show();
+    }
+
+    private TextView note(String words) {
+        TextView view = new TextView(this);
+        view.setText(words);
+        view.setTextSize(18);
+        view.setTextColor(0xfffbbf24);
+        return view;
+    }
+
+    private void guessPlace() {
             List<String> places = new ArrayList<>();
             java.util.Collections.addAll(places, PLACES);
             if (!places.contains(word)) places.add(word);
@@ -549,11 +587,6 @@ public class PartyActivity extends Activity {
             new AlertDialog.Builder(this).setTitle("Which place?")
                     .setItems(list, (d, which) -> results(list[which].equals(word) ? "The Spy" : "The players"))
                     .setOnCancelListener(d -> questions()).show();
-        });
-        button("Vote for the Spy", 0xff28785d, () -> vote(chosen -> {
-            if (chosen >= 0) out[chosen] = true;
-            results(chosen >= 0 && roles.get(chosen).equals(PartyRules.SPY) ? "The players" : "The Spy");
-        }));
     }
 
     // ---- Undercover ----

@@ -59,7 +59,13 @@ public class BoardGameActivity extends GameBase {
         row(13, -1);
         row(0, 1);
         say(names.get(0) + " · taken: " + seeds.store[0], 18);
-        say("Tap one of your pits.", 14);
+        if (isBot(seeds.turn)) {
+            say("🤖 Thinking…", 14);
+            later(() -> {
+                seeds.play(seeds.best(random));
+                pallanguzhi();
+            });
+        } else say("Tap one of your pits.", 14);
     }
 
     private void row(int from, int by) {
@@ -72,7 +78,7 @@ public class BoardGameActivity extends GameBase {
             b.setPadding(0, 0, 0, 0);
             b.setMinWidth(0);
             b.setMinimumWidth(0);
-            b.setEnabled(seeds.canPlay(pit));
+            b.setEnabled(seeds.canPlay(pit) && !isBot(seeds.turn));
             b.setTextColor(0xffffffff);
             android.graphics.drawable.GradientDrawable round = new android.graphics.drawable.GradientDrawable();
             round.setShape(android.graphics.drawable.GradientDrawable.OVAL);
@@ -99,7 +105,7 @@ public class BoardGameActivity extends GameBase {
             TextView t = say("● " + names.get(i) + ": " + (where[i] == 0 ? "start" : where[i]), 16);
             t.setTextColor(COLORS[i]);
         }
-        button("🎲 Roll the dice", COLORS[turn], () -> {
+        Runnable rolled = () -> {
             int roll = 1 + random.nextInt(6);
             int before = where[turn];
             where[turn] = BoardRules.step(before, roll);
@@ -114,7 +120,11 @@ public class BoardGameActivity extends GameBase {
             if (roll != 6) turn = (turn + 1) % names.size();
             else news += " A six: roll again.";
             snakes();
-        });
+        };
+        if (isBot(turn)) {
+            say("🤖 Rolling…", 16);
+            later(rolled);
+        } else button("🎲 Roll the dice", COLORS[turn], rolled);
     }
 
     private final class SnakesBoard extends View {
@@ -186,7 +196,14 @@ public class BoardGameActivity extends GameBase {
             t.setTextColor(COLORS[i]);
         }
         page.addView(new DotsBoard(this));
-        say("Tap between two dots to draw a line.", 14);
+        if (isBot(turn)) {
+            say("🤖 Thinking…", 14);
+            later(() -> {
+                int[] line = dots.best(random);
+                if (dots.draw(line[0] == 1, line[1], line[2], turn) == 0) turn = (turn + 1) % names.size();
+                dotsTurn();
+            });
+        } else say("Tap between two dots to draw a line.", 14);
     }
 
     private final class DotsBoard extends View {
@@ -235,7 +252,7 @@ public class BoardGameActivity extends GameBase {
 
         @Override
         public boolean onTouchEvent(MotionEvent event) {
-            if (event.getAction() != MotionEvent.ACTION_UP) return true;
+            if (event.getAction() != MotionEvent.ACTION_UP || isBot(turn)) return true;
             int n = BoardRules.Dots.N;
             float gx = event.getX() / cell() - 0.3f, gy = event.getY() / cell() - 0.3f;
             // The nearest line: compare the distance to the closest row line and column line.

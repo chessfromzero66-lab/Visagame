@@ -90,6 +90,8 @@ public final class PassBombActivity extends Activity {
     private TextToSpeech speaker;
     private final List<String> players = new ArrayList<>();
     private int holderIndex;
+    /** One person against the computer: everyone after the first name is a computer. */
+    private boolean computer;
     private final List<String> active = new ArrayList<>();
     private final List<String> outOrder = new ArrayList<>();
     private TextView playersButton;
@@ -120,6 +122,21 @@ public final class PassBombActivity extends Activity {
             }
         }
     };
+
+    private boolean botHolds() {
+        return computer && players.indexOf(active.get(holderIndex)) > 0;
+    }
+
+    private final Runnable botPass = () -> passBomb();
+
+    /** While a computer holds the bomb the PASS button waits, and the computer passes by itself. */
+    private void botTurn() {
+        handler.removeCallbacks(botPass);
+        boolean bot = roundRunning && botHolds();
+        passButton.setEnabled(!bot);
+        passButton.setText(bot ? "🤖…" : "PASS!");
+        if (bot) handler.postDelayed(botPass, 1200L + random.nextInt(2500));
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -273,6 +290,7 @@ public final class PassBombActivity extends Activity {
         statusView.setText("Keep it moving — no peeking!");
         speak(active.get(holderIndex) + " starts. " + currentTopic + ".");
         updateControls();
+        botTurn();
         if (!muted) playTickTone();
         handler.postDelayed(tick, 850L);
         handler.postDelayed(fuseCheck, Math.min(fuseLength, 200L));
@@ -284,6 +302,7 @@ public final class PassBombActivity extends Activity {
         holderIndex = (holderIndex + 1) % active.size();
         statusView.setText("Pass to " + active.get(holderIndex) + "!");
         speak("Pass to " + active.get(holderIndex));
+        botTurn();
         if (!muted && toneGenerator != null) {
             toneGenerator.startTone(ToneGenerator.TONE_PROP_ACK, 160);
         }
@@ -293,6 +312,7 @@ public final class PassBombActivity extends Activity {
         if (!roundRunning) return;
         roundRunning = false;
         exploded = true;
+        handler.removeCallbacks(botPass);
         handler.removeCallbacks(tick);
         handler.removeCallbacks(fuseCheck);
         bombView.setVisibility(View.VISIBLE);
@@ -304,7 +324,7 @@ public final class PassBombActivity extends Activity {
         String news = "BOOM! " + gone + " is out!";
         if (active.size() == 1) {
             String winner = active.get(0);
-            Winners.add(this, winner);
+            if (!computer || players.indexOf(winner) == 0) Winners.add(this, winner);
             news += "\n🏆 " + winner + " wins!";
             new AlertDialog.Builder(this).setTitle("🏆 " + winner + " wins!")
                     .setMessage("Out, in order: " + String.join(", ", outOrder))
@@ -354,6 +374,10 @@ public final class PassBombActivity extends Activity {
         count.setAdapter(adapter);
         count.setSelection(Math.max(0, Math.min(8, players.size() - 2)));
         form.addView(count, matchWrap());
+        android.widget.CheckBox robots = new android.widget.CheckBox(this);
+        robots.setText("🤖 Players 2 and up are computers");
+        robots.setChecked(computer);
+        form.addView(robots, matchWrap());
         LinearLayout names = new LinearLayout(this);
         names.setOrientation(LinearLayout.VERTICAL);
         form.addView(names, matchWrap());
@@ -405,6 +429,11 @@ public final class PassBombActivity extends Activity {
                         }
                         next.add(name);
                     }
+                    computer = robots.isChecked();
+                    getPreferences(MODE_PRIVATE).edit().putBoolean("bomb_computer", computer).apply();
+                    // A new set of players starts a new match.
+                    active.clear();
+                    outOrder.clear();
                     players.clear();
                     players.addAll(next);
                     holderIndex = 0;
@@ -428,6 +457,7 @@ public final class PassBombActivity extends Activity {
             players.add("Player 2");
         }
         holderIndex = 0;
+        computer = getPreferences(MODE_PRIVATE).getBoolean("bomb_computer", false);
     }
 
     private String joinNames(List<String> names) {
@@ -499,6 +529,7 @@ public final class PassBombActivity extends Activity {
             handler.removeCallbacks(fuseCheck);
             handler.post(tick);
             handler.post(fuseCheck);
+            botTurn();
         }
     }
 
@@ -506,6 +537,7 @@ public final class PassBombActivity extends Activity {
     protected void onPause() {
         handler.removeCallbacks(tick);
         handler.removeCallbacks(fuseCheck);
+        handler.removeCallbacks(botPass);
         if (toneGenerator != null) toneGenerator.stopTone();
         super.onPause();
     }

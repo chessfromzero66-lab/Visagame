@@ -46,6 +46,27 @@ final class BoardRules {
             if (side(turn) == 0) finish();
         }
 
+        /** The pit that takes the most seeds right now, for the computer player. */
+        int best(java.util.Random random) {
+            int chosen = -1, most = -1, ties = 0;
+            for (int pit = turn * 7; pit < turn * 7 + 7; pit++) {
+                if (!canPlay(pit)) continue;
+                Pallanguzhi next = new Pallanguzhi();
+                System.arraycopy(pits, 0, next.pits, 0, 14);
+                next.store[0] = store[0];
+                next.store[1] = store[1];
+                next.turn = turn;
+                next.play(pit);
+                int got = next.store[turn] - next.store[1 - turn];
+                if (chosen < 0 || got > most) {
+                    most = got;
+                    chosen = pit;
+                    ties = 1;
+                } else if (got == most && random.nextInt(++ties) == 0) chosen = pit;
+            }
+            return chosen;
+        }
+
         private int side(int player) {
             int total = 0;
             for (int i = player * 7; i < player * 7 + 7; i++) total += pits[i];
@@ -100,6 +121,36 @@ final class BoardRules {
                 }
             }
             return closed;
+        }
+
+        private int sides(int r, int c) {
+            return (across[r][c] ? 1 : 0) + (across[r + 1][c] ? 1 : 0)
+                    + (down[r][c] ? 1 : 0) + (down[r][c + 1] ? 1 : 0);
+        }
+
+        /**
+         * A line for the computer as {1 for across or 0 for down, row, column}: close a box if it can,
+         * else avoid giving one away.
+         */
+        int[] best(java.util.Random random) {
+            java.util.List<int[]> close = new java.util.ArrayList<>(), safe = new java.util.ArrayList<>(),
+                    any = new java.util.ArrayList<>();
+            for (int h = 0; h < 2; h++) {
+                boolean[][] lines = h == 1 ? across : down;
+                for (int r = 0; r < lines.length; r++) {
+                    for (int c = 0; c < lines[r].length; c++) {
+                        if (lines[r][c]) continue;
+                        int first = h == 1 ? (r > 0 ? sides(r - 1, c) : 0) : (c > 0 ? sides(r, c - 1) : 0);
+                        int second = h == 1 ? (r < N ? sides(r, c) : 0) : (c < N ? sides(r, c) : 0);
+                        int[] line = {h, r, c};
+                        any.add(line);
+                        if (first == 3 || second == 3) close.add(line);
+                        else if (first < 2 && second < 2) safe.add(line);
+                    }
+                }
+            }
+            java.util.List<int[]> from = !close.isEmpty() ? close : !safe.isEmpty() ? safe : any;
+            return from.isEmpty() ? null : from.get(random.nextInt(from.size()));
         }
 
         boolean full() {

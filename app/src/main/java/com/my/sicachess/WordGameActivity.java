@@ -1,13 +1,18 @@
 package com.my.sicachess;
 
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Random;
 import java.util.Set;
 
 /** Forbidden Words, Quiz Battle and Word Chain. */
@@ -63,6 +68,9 @@ public class WordGameActivity extends GameBase {
     private List<Integer> alive;
     private final Set<String> used = new HashSet<>();
     private final List<String> gone = new ArrayList<>();
+    private final Set<String> dictionary = new HashSet<>();
+    private final List<String> common = new ArrayList<>();
+    private final Random random = new Random();
     private String last = "";
     private int lastPlayer = -1;
 
@@ -71,7 +79,9 @@ public class WordGameActivity extends GameBase {
         return NAMES[kind];
     }
     @Override String rules() { return RULES[kind]; }
-    @Override int min() { return kind == 0 ? 4 : 2; }
+    @Override int min() { return 2; }
+    // A computer cannot listen to a description, so Forbidden Words needs real people.
+    @Override boolean computerAllowed() { return kind != 0; }
     @Override int max() { return 8; }
 
     @Override
@@ -88,6 +98,10 @@ public class WordGameActivity extends GameBase {
         gone.clear();
         last = "";
         lastPlayer = -1;
+        if (kind == 2 && dictionary.isEmpty()) {
+            dictionary.addAll(words("words.txt"));
+            common.addAll(words("words-common.txt"));
+        }
         if (kind == 0) ready();
         else if (kind == 1) question();
         else chain();
@@ -123,7 +137,6 @@ public class WordGameActivity extends GameBase {
                 points.setText("Points: " + --scores[turn]);
                 show.run();
             });
-            button("Skip", 0xff303746, show);
         });
     }
 
@@ -144,6 +157,12 @@ public class WordGameActivity extends GameBase {
         screen(names.get(player) + "'s question");
         say("Question " + (asked / names.size() + 1) + " of 5", 14);
         say(q[0], 22);
+        if (isBot(player)) {
+            say("🤖 Thinking…", 18);
+            // Right about six times in ten, so a person can beat it.
+            later(() -> answered(player, q[1], random.nextInt(10) < 6));
+            return;
+        }
         List<String> choices = new ArrayList<>();
         for (int i = 1; i < q.length; i++) choices.add(q[i]);
         Collections.shuffle(choices);
@@ -160,11 +179,52 @@ public class WordGameActivity extends GameBase {
 
     // ---- Word Chain ----
 
+    private List<String> words(String file) {
+        List<String> list = new ArrayList<>();
+        try (BufferedReader in = new BufferedReader(new InputStreamReader(getAssets().open(file), "UTF-8"))) {
+            String line;
+            while ((line = in.readLine()) != null) list.add(line);
+        } catch (IOException e) {
+            Toast.makeText(this, "Could not open the word list.", Toast.LENGTH_LONG).show();
+        }
+        return list;
+    }
+
+    private void play(String w, int player) {
+        used.add(w);
+        last = w;
+        lastPlayer = player;
+        turn++;
+        chain();
+    }
+
+    private void botTurn(int player) {
+        // The computer checks the word before it, just as a person could.
+        if (lastPlayer >= 0 && !isBot(lastPlayer) && !dictionary.isEmpty() && !dictionary.contains(last)) {
+            say("🤖 \"" + last + "\" is not a real word!", 18);
+            int wrong = lastPlayer;
+            later(() -> out(wrong));
+            return;
+        }
+        say("🤖 Thinking…", 18);
+        later(() -> {
+            List<String> fits = new ArrayList<>();
+            for (String w : common) {
+                if (!used.contains(w) && (last.isEmpty() || w.charAt(0) == last.charAt(last.length() - 1))) fits.add(w);
+            }
+            // Now and then the computer gets stuck.
+            if (fits.isEmpty() || random.nextInt(100) < 8) out(player);
+            else play(fits.get(random.nextInt(fits.size())), player);
+        });
+    }
+
     private void chain() {
-        if (alive.size() == 1) {
+        boolean people = false;
+        for (int p : alive) people |= !isBot(p);
+        if (alive.size() == 1 || !people) {
             playing = false;
-            String winner = names.get(alive.get(0));
-            Winners.add(this, winner);
+            String winner = people ? names.get(alive.get(0)) : "Computer";
+            if (people) Winners.add(this, winner);
             screen("🏆 " + winner + " wins!");
             say("Out, in order: " + String.join(", ", gone), 18);
             again();
@@ -174,6 +234,10 @@ public class WordGameActivity extends GameBase {
         screen(names.get(player) + "'s turn");
         say(last.isEmpty() ? "Say any English word." : "Last word: " + last + "\nStart with: "
                 + last.substring(last.length() - 1).toUpperCase(Locale.ROOT), 22);
+        if (isBot(player)) {
+            botTurn(player);
+            return;
+        }
         EditText word = new EditText(this);
         word.setHint("Your word");
         word.setTextColor(0xffffffff);
@@ -189,14 +253,20 @@ public class WordGameActivity extends GameBase {
                 Toast.makeText(this, wrong, Toast.LENGTH_SHORT).show();
                 return;
             }
-            used.add(w);
-            last = w;
-            lastPlayer = player;
-            turn++;
-            chain();
+            play(w, player);
         });
         if (lastPlayer >= 0 && alive.contains(lastPlayer) && lastPlayer != player) {
-            button("\"" + last + "\" is not a real word", 0xff9f1239, () -> out(lastPlayer));
+            Button challenge = button("\"" + last + "\" is not a real word", 0xff9f1239, () -> { });
+            challenge.setOnClickListener(v -> {
+                // SicaGames checks its own word list. A wrong word puts its writer out.
+                if (dictionary.isEmpty() || dictionary.contains(last)) {
+                    challenge.setText("✅ \"" + last + "\" is a real word. Carry on.");
+                    challenge.setEnabled(false);
+                } else {
+                    Toast.makeText(this, "\"" + last + "\" is not in the word list.", Toast.LENGTH_LONG).show();
+                    out(lastPlayer);
+                }
+            });
         }
         timer(30, () -> out(player));
     }

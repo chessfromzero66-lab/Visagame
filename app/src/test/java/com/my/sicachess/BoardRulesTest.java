@@ -27,6 +27,20 @@ public class BoardRulesTest {
     }
 
     @Test
+    public void computerPlaysWholeGames() {
+        Random random = new Random(7);
+        BoardRules.Pallanguzhi p = new BoardRules.Pallanguzhi();
+        for (int i = 0; i < 2000 && !p.over(); i++) p.play(p.best(random));
+        assertTrue(p.over());
+        BoardRules.Dots d = new BoardRules.Dots();
+        for (int i = 0; i < 60; i++) {
+            int[] line = d.best(random);
+            assertTrue(d.draw(line[0] == 1, line[1], line[2], 0) >= 0);
+        }
+        assertTrue(d.full());
+    }
+
+    @Test
     public void snakesAndLadders() {
         assertEquals(22, BoardRules.step(0, 3));
         assertEquals(5, BoardRules.step(20, 5));
