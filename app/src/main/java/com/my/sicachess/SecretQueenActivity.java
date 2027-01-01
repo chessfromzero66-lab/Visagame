@@ -50,6 +50,7 @@ public class SecretQueenActivity extends ThemedActivity {
         view.button("New game", this::newGame);
         view.button("Rules", this::rules);
         newGame();
+        if (friend) Winners.askChessNames(this, true, true, null);
     }
 
     @Override
@@ -343,6 +344,9 @@ public class SecretQueenActivity extends ThemedActivity {
         int me = black ? 1 : 0;
         String text;
         if (friend) {
+            if (end.startsWith("Checkmate")) {
+                news += " " + Winners.chessResult(this, end.contains("White wins"), false, false);
+            }
             text = end + news
                     + (game.lost[0] ? " White's secret queen was captured while it was hidden." : "")
                     + (game.lost[1] ? " Black's secret queen was captured while it was hidden." : "");

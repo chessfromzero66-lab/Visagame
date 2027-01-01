@@ -106,22 +106,11 @@ public final class ChessBoardView extends View {
 
     private void drawPiece(Canvas canvas, char piece, float left, float top, float cell) {
         if (piece == '\0') return;
-        String symbol = symbolFor(piece);
-        paint.setTypeface(android.graphics.Typeface.create("serif", android.graphics.Typeface.NORMAL));
-        paint.setTextSize(cell * 0.78f);
-        paint.setTextAlign(Paint.Align.CENTER);
-        android.graphics.Paint.FontMetrics metrics = paint.getFontMetrics();
-        float x = left + cell / 2f;
-        float y = top + cell / 2f - (metrics.ascent + metrics.descent) / 2f;
-        boolean whitePiece = Character.isUpperCase(piece);
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeJoin(Paint.Join.ROUND);
-        paint.setStrokeWidth(Math.max(2.2f, cell * 0.045f));
-        paint.setColor(whitePiece ? 0xff182027 : 0xfff0eee7);
-        canvas.drawText(symbol, x, y, paint);
-        paint.setStyle(Paint.Style.FILL);
-        paint.setColor(whitePiece ? 0xfffffff4 : 0xff11151b);
-        canvas.drawText(symbol, x, y, paint);
+        Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), edge = new Paint(Paint.ANTI_ALIAS_FLAG);
+        canvas.save();
+        canvas.translate(left, top);
+        PieceView.paintPiece(canvas, piece, cell, cell, fill, edge);
+        canvas.restore();
     }
 
     private void drawCoordinate(Canvas canvas, int row, int file, float left, float top, float cell) {
@@ -190,23 +179,5 @@ public final class ChessBoardView extends View {
 
     private int shownFile(int square) {
         return flipped ? 7 - square % 8 : square % 8;
-    }
-
-    private static String symbolFor(char piece) {
-        switch (piece) {
-            case 'K': return "\u2654";
-            case 'Q': return "\u2655";
-            case 'R': return "\u2656";
-            case 'B': return "\u2657";
-            case 'N': return "\u2658";
-            case 'P': return "\u2659";
-            case 'k': return "\u265A";
-            case 'q': return "\u265B";
-            case 'r': return "\u265C";
-            case 'b': return "\u265D";
-            case 'n': return "\u265E";
-            case 'p': return "\u265F";
-            default: return "";
-        }
     }
 }

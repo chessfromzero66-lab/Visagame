@@ -870,6 +870,16 @@ public final class SecretWordActivity extends Activity {
         handler.removeCallbacks(botTurn);
         micEnabled = false;
         stopRecognition();
+        if (screen != 3 && !players.isEmpty()) {
+            boolean[] gone = new boolean[players.size()];
+            int[] said = new int[players.size()];
+            for (int i = 0; i < players.size(); i++) {
+                gone[i] = players.get(i).eliminated;
+                said[i] = players.get(i).count;
+            }
+            Player best = players.get(SecretWordRules.winnerIndex(gone, said));
+            if (!best.bot) Winners.add(this, best.name);
+        }
         screen = 3;
         saveMatch();
         render();

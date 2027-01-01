@@ -90,6 +90,8 @@ public final class PassBombActivity extends Activity {
     private TextToSpeech speaker;
     private final List<String> players = new ArrayList<>();
     private int holderIndex;
+    private final List<String> active = new ArrayList<>();
+    private final List<String> outOrder = new ArrayList<>();
     private TextView playersButton;
 
     private final Runnable tick = new Runnable() {
@@ -251,6 +253,11 @@ public final class PassBombActivity extends Activity {
 
     private void startRound(boolean chooseNewTopic) {
         if (chooseNewTopic) chooseTopic(true);
+        if (active.size() < 2 || active.size() + outOrder.size() != players.size() || !players.containsAll(active)) {
+            active.clear();
+            active.addAll(players);
+            outOrder.clear();
+        }
         holderIndex = 0;
         roundRunning = true;
         exploded = false;
@@ -264,7 +271,7 @@ public final class PassBombActivity extends Activity {
                 + (long) (random.nextDouble() * (MAX_FUSE_MS - MIN_FUSE_MS + 1));
         fuseDeadline = SystemClock.elapsedRealtime() + fuseLength;
         statusView.setText("Keep it moving — no peeking!");
-        speak(players.get(holderIndex) + " starts. " + currentTopic + ".");
+        speak(active.get(holderIndex) + " starts. " + currentTopic + ".");
         updateControls();
         if (!muted) playTickTone();
         handler.postDelayed(tick, 850L);
@@ -274,9 +281,9 @@ public final class PassBombActivity extends Activity {
     private void passBomb() {
         if (!roundRunning) return;
         bombView.animatePass();
-        holderIndex = (holderIndex + 1) % players.size();
-        statusView.setText("Pass to " + players.get(holderIndex) + "!");
-        speak("Pass to " + players.get(holderIndex));
+        holderIndex = (holderIndex + 1) % active.size();
+        statusView.setText("Pass to " + active.get(holderIndex) + "!");
+        speak("Pass to " + active.get(holderIndex));
         if (!muted && toneGenerator != null) {
             toneGenerator.startTone(ToneGenerator.TONE_PROP_ACK, 160);
         }
@@ -292,8 +299,19 @@ public final class PassBombActivity extends Activity {
         bombView.setExploded(true);
         bombView.stopPulse();
         bombView.animateExplosion();
-        statusView.setText("BOOM! " + players.get(holderIndex) + " is out!");
-        speak("Boom! " + players.get(holderIndex) + " is out!");
+        String gone = active.remove(holderIndex);
+        outOrder.add(gone);
+        String news = "BOOM! " + gone + " is out!";
+        if (active.size() == 1) {
+            String winner = active.get(0);
+            Winners.add(this, winner);
+            news += "\n🏆 " + winner + " wins!";
+            new AlertDialog.Builder(this).setTitle("🏆 " + winner + " wins!")
+                    .setMessage("Out, in order: " + String.join(", ", outOrder))
+                    .setPositiveButton("OK", null).show();
+        }
+        statusView.setText(news);
+        speak(news.replace("\n🏆", "."));
         updateControls();
         if (!muted && toneGenerator != null) {
             toneGenerator.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 700);

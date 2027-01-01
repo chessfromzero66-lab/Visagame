@@ -550,8 +550,10 @@ public class PartyActivity extends Activity {
                     .setItems(list, (d, which) -> results(list[which].equals(word) ? "The Spy" : "The players"))
                     .setOnCancelListener(d -> questions()).show();
         });
-        button("Vote for the Spy", 0xff28785d, () -> vote(chosen -> results(
-                chosen >= 0 && roles.get(chosen).equals(PartyRules.SPY) ? "The players" : "The Spy")));
+        button("Vote for the Spy", 0xff28785d, () -> vote(chosen -> {
+            if (chosen >= 0) out[chosen] = true;
+            results(chosen >= 0 && roles.get(chosen).equals(PartyRules.SPY) ? "The players" : "The Spy");
+        }));
     }
 
     // ---- Undercover ----
@@ -600,6 +602,7 @@ public class PartyActivity extends Activity {
         say(name(random.nextInt(count)) + " starts. One word each, going round.", 18);
         grid("", null);
         button("Vote now", 0xff28785d, () -> vote(chosen -> {
+            if (chosen >= 0) out[chosen] = true;
             if (chosen < 0 || !roles.get(chosen).equals(PartyRules.FAKER)) {
                 results("The Faker");
                 return;
@@ -617,8 +620,10 @@ public class PartyActivity extends Activity {
         int first = random.nextInt(count);
         for (int k = 0; k < count; k++) say("• " + name((first + k) % count), 18);
         timer();
-        button("Vote now", 0xff28785d, () -> vote(chosen -> results(
-                chosen >= 0 && roles.get(chosen).equals(PartyRules.IMPOSTOR) ? "The players" : "The Impostor")));
+        button("Vote now", 0xff28785d, () -> vote(chosen -> {
+            if (chosen >= 0) out[chosen] = true;
+            results(chosen >= 0 && roles.get(chosen).equals(PartyRules.IMPOSTOR) ? "The players" : "The Impostor");
+        }));
     }
 
     // ---- points ----
@@ -696,6 +701,16 @@ public class PartyActivity extends Activity {
         if (game == FAKE) say("Secret word: " + word, 18);
         if (game == IMPOSTOR) say("Secret word: " + word, 18);
         int[] won = score(winner);
+        List<String> winners = new ArrayList<>(), gone = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            if (won[i] > 0) {
+                winners.add(name(i));
+                Winners.add(this, name(i));
+            }
+            if (out[i]) gone.add(name(i));
+        }
+        say("🏆 Winners: " + String.join(", ", winners), 20);
+        say("Out: " + (gone.isEmpty() ? "nobody" : String.join(", ", gone)), 18);
         for (int i = 0; i < count; i++) {
             say(name(i) + ": " + roles.get(i) + (out[i] ? " (out)" : "") + (won[i] > 0 ? "  +" + won[i] : ""), 16);
         }

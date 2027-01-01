@@ -131,6 +131,12 @@ public final class MainActivity extends Activity {
         content.addView(moreChess, moreChessParams);
         moreChess.setOnClickListener(v -> HowTo.show(this, "Chess", HowTo.CHESS,
                 () -> startActivity(new android.content.Intent(this, ChessActivity.class))));
+        Button winners = button("🏆 Winners board");
+        winners.setTextSize(16);
+        LinearLayout.LayoutParams winnersParams = matchWrap();
+        winnersParams.setMargins(0, 0, 0, dp(12));
+        content.addView(winners, winnersParams);
+        winners.setOnClickListener(v -> Winners.show(this));
         Button serverSetup = button("Chess Online · Server setup");
         serverSetup.setTextSize(15);
         serverSetup.setBackground(roundBackground(0xff303746, 16));
@@ -169,6 +175,7 @@ public final class MainActivity extends Activity {
                     resetGame();
                     if ("Lessons".equals(mode)) showLessons();
                     if ("Online play".equals(mode)) showOnlineSetupMessage();
+                    if ("Two players on this phone".equals(mode)) askNames();
                 }
             }
 
@@ -221,7 +228,10 @@ public final class MainActivity extends Activity {
         LinearLayout.LayoutParams newGameParams = matchWrap();
         newGameParams.setMargins(0, dp(10), 0, 0);
         content.addView(newGame, newGameParams);
-        newGame.setOnClickListener(v -> resetGame());
+        newGame.setOnClickListener(v -> {
+            resetGame();
+            askNames();
+        });
 
         coachView = text("", 14, ACCENT, false);
         coachView.setPadding(dp(4), dp(12), dp(4), dp(5));
@@ -260,6 +270,13 @@ public final class MainActivity extends Activity {
             if ("Offline puzzles".equals(mode)) nextPuzzle();
             else showReview();
         });
+    }
+
+    private void askNames() {
+        boolean two = "Two players on this phone".equals(mode);
+        if (two || "Play computer".equals(mode) || "Coach game".equals(mode)) {
+            Winners.askChessNames(this, two, !computerWhite, this::refreshStatus);
+        }
     }
 
     private void resetGame() {
@@ -535,7 +552,9 @@ public final class MainActivity extends Activity {
         String message;
         switch (result) {
             case CHECKMATE:
-                message = (engine.isWhiteToMove() ? "Black" : "White") + " wins by checkmate.";
+                boolean whiteWon = !engine.isWhiteToMove();
+                message = (whiteWon ? "White" : "Black") + " wins by checkmate.\n"
+                        + Winners.chessResult(this, whiteWon, !"Two players on this phone".equals(mode), computerWhite);
                 break;
             case STALEMATE: message = "Draw by stalemate."; break;
             case FIFTY_MOVE_DRAW: message = "Draw by the fifty-move rule."; break;

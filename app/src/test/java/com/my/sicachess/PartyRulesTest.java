@@ -60,4 +60,12 @@ public class PartyRulesTest {
         org.junit.Assert.assertArrayEquals(new int[]{0, 0, 1}, PartyRules.points(u, "Civilians"));
         org.junit.Assert.assertArrayEquals(new int[]{0, 2, 0}, PartyRules.points(u, "Mr. White"));
     }
+
+    @Test
+    public void ordersTheWinnersBoard() {
+        java.util.Map<String, Integer> wins = new java.util.HashMap<>();
+        wins.put("Asha", 1);
+        wins.put("Ravi", 3);
+        assertEquals("1. Ravi: 3 wins\n2. Asha: 1 wins", Winners.board(wins));
+    }
 }

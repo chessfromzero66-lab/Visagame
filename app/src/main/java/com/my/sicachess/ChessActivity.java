@@ -289,7 +289,14 @@ public class ChessActivity extends ThemedActivity {
 
     private String turn() {
         String end = Chess.outcome(positions);
-        if (!end.isEmpty()) return end;
+        if (!end.isEmpty()) {
+            if (friends && end.startsWith("Checkmate")) {
+                boolean whiteWon = end.contains("White wins");
+                end += " Winner: " + store().getString(whiteWon ? "white" : "black", whiteWon ? "White" : "Black")
+                        + ". Out: " + store().getString(whiteWon ? "black" : "white", whiteWon ? "Black" : "White") + ".";
+            }
+            return end;
+        }
         return (game.white ? "White to move." : "Black to move.") + (game.inCheck(game.white) ? " Check!" : "");
     }
 
