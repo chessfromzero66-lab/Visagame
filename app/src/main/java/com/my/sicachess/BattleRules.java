@@ -27,7 +27,7 @@ final class BattleRules {
     static final int[] PRICE = {600, 500, 900, 400, 150, 200, 300};
     static final int START_COINS = 800, WIN_COINS = 900, LOSE_COINS = 600, KILL_COINS = 200;
     static final float HP = 200, BODY = 17, HEAD = 5, HEADSHOT = 1.8f, DOWN_HP = 60, DOWN_TIME = 12;
-    static final float REVIVE_TIME = 3, MEDKIT_TIME = 2, GRENADE_TIME = 0.9f, GRENADE_AREA = 120;
+    static final float REVIVE_TIME = 3, SELF_REVIVE_TIME = 5, MY_DOWN_TIME = 30, MEDKIT_TIME = 2, GRENADE_TIME = 0.9f, GRENADE_AREA = 120;
     static final float GRENADE_DAMAGE = 130, GRENADE_RANGE = 380;
 
     static final class Gear {
@@ -77,8 +77,21 @@ final class BattleRules {
         float wait, reload, powerWait, downLeft, downHp, revive, medkit, dash, fast, focus, stun;
         float flash, hurt, botThink, strafe = 1, seen, wanderX, wanderY, stuck;
 
+        /** The human may get up alone once in each match or round. */
+        boolean selfUsed;
+        float selfRevive;
+
         boolean standing() {
             return !out && !down;
+        }
+
+        boolean canGetUpAlone() {
+            return human && !out && (!selfUsed || selfRevive > 0);
+        }
+
+        /** Keeps the team in the game. */
+        boolean alive() {
+            return standing() || down && canGetUpAlone();
         }
     }
 
@@ -393,11 +406,11 @@ final class BattleRules {
         target.hp = 0;
         target.medkit = 0;
         boolean friend = false;
-        for (Player p : players) if (p != target && p.team == target.team && p.standing()) friend = true;
-        if (friend) {
+        for (Player p : players) if (p != target && p.team == target.team && p.alive()) friend = true;
+        if (friend || target.canGetUpAlone()) {
             target.down = true;
-            target.downHp = DOWN_HP;
-            target.downLeft = DOWN_TIME;
+            target.downHp = target.human ? HP : DOWN_HP;
+            target.downLeft = target.human ? MY_DOWN_TIME : DOWN_TIME;
             target.revive = 0;
             feed.add((by == null ? "Zone" : by.name) + " [" + with + "] knocked " + target.name);
             sounds |= SOUND_KNOCK;
@@ -499,7 +512,7 @@ final class BattleRules {
 
     int teamsLeft() {
         List<Integer> teams = new ArrayList<>();
-        for (Player p : players) if (p.standing() && !teams.contains(p.team)) teams.add(p.team);
+        for (Player p : players) if (p.alive() && !teams.contains(p.team)) teams.add(p.team);
         return teams.size();
     }
 
@@ -554,7 +567,7 @@ final class BattleRules {
         }
         if (teamsLeft() <= 1) {
             winner = -2;
-            for (Player p : players) if (p.standing()) winner = p.team;
+            for (Player p : players) if (p.alive()) winner = p.team;
         }
     }
 
@@ -593,6 +606,19 @@ final class BattleRules {
         }
     }
 
+    boolean reviveSelf(Player p) {
+        if (!p.down || !p.human || p.selfUsed || winner != -1) return false;
+        p.selfUsed = true;
+        p.selfRevive = SELF_REVIVE_TIME;
+        return true;
+    }
+
+    private void getUp(Player p) {
+        p.down = false;
+        p.selfRevive = 0;
+        p.hp = p.human ? 100 : 60;
+    }
+
     private void revive(float dt) {
         for (Player p : players) {
             if (!p.down) continue;
@@ -601,15 +627,23 @@ final class BattleRules {
                 if (other.team == p.team && other.standing()
                         && Math.hypot(other.x - p.x, other.y - p.y) < 45) helper = other;
             }
+            if (p.selfRevive > 0) {
+                p.selfRevive -= dt;
+                if (p.selfRevive <= 0) {
+                    getUp(p);
+                    feed.add(p.name + " got back up");
+                    continue;
+                }
+            }
             if (helper == null) {
+                if (p.selfRevive > 0) continue;
                 p.revive = 0;
                 p.downLeft -= dt;
                 if (p.downLeft <= 0) eliminate(p, null, "bled out", false);
             } else {
                 p.revive += dt;
                 if (p.revive >= REVIVE_TIME) {
-                    p.down = false;
-                    p.hp = 60;
+                    getUp(p);
                     feed.add(helper.name + " revived " + p.name);
                 }
             }
@@ -634,7 +668,7 @@ final class BattleRules {
         Player enemy = null;
         float best = 470;
         for (Player other : players) {
-            if (other.team == p.team || other.out) continue;
+            if (other.team == p.team || other.out || other.down && other.human) continue;
             float d = (float) Math.hypot(other.x - p.x, other.y - p.y);
             // A knocked player is shot only when nobody standing is near.
             if (other.down) d += 300;
@@ -668,7 +702,7 @@ final class BattleRules {
         Player fallen = null, leader = null;
         for (Player other : players) {
             if (other == p || other.team != p.team) continue;
-            if (other.down && Math.hypot(other.x - p.x, other.y - p.y) < 350) fallen = other;
+            if (other.down && (other.human || Math.hypot(other.x - p.x, other.y - p.y) < 350)) fallen = other;
             if (other.human && other.standing()) leader = other;
         }
         if (Math.hypot(p.x - size / 2, p.y - size / 2) > zone * 0.85f) {

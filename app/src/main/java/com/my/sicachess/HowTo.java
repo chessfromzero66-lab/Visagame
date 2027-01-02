@@ -124,7 +124,8 @@ final class HowTo {
             + "3. POWER is Thunder Strike. Ice puts up a wall, Frag throws a grenade, Medkit heals.\n"
             + "4. Team Rounds: buy first, then the first squad to win 4 rounds wins.\n"
             + "5. Island: stay inside the circle. Last squad standing wins.\n"
-            + "6. Stand next to a knocked friend to revive.";
+            + "6. Stand next to a knocked friend to revive.\n"
+            + "7. If you are knocked you have 30 seconds. Tap REVIVE to get up alone, once each round.";
 
     static final String MODES = "\n\nModes\n"
             + "• Team Mode: players 1, 3, 5 are Team A and players 2, 4, 6 are Team B.\n"

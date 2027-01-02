@@ -65,6 +65,24 @@ public class BattleRulesTest {
         assertTrue(a.x < 542);
     }
 
+    @Test public void knockedPlayerGetsTimeAndCanGetUpAloneOnce() {
+        BattleRules r = open();
+        BattleRules.Player a = at(r, "A", 0, 500, 700);
+        BattleRules.Player b = r.add("B", 1, 0, true, 900, 200);
+        b.human = false;
+        b.stun = 1000;
+        r.hurt(a, 500, b, "AK", false);
+        assertTrue(a.down);
+        for (int i = 0; i < 300; i++) r.step(0.05f);
+        assertFalse(a.out);
+        assertEquals(-1, r.winner);
+        assertTrue(r.reviveSelf(a));
+        for (int i = 0; i < 110; i++) r.step(0.05f);
+        assertTrue(a.standing());
+        r.hurt(a, 500, b, "AK", false);
+        assertTrue(a.out);
+    }
+
     @Test public void emptyMagazineReloads() {
         BattleRules r = open();
         BattleRules.Player a = at(r, "A", 0, 500, 700);

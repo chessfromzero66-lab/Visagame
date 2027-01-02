@@ -468,7 +468,9 @@ public final class BattleActivity extends Activity {
                 for (int i = 0; i < buttons.length; i++) {
                     float[] b = buttons[i];
                     if (Math.hypot(x - b[0], y - b[1]) > b[2] + 5 * d) continue;
-                    if (i == FIRE) {
+                    if (i == FIRE && me.down) {
+                        rules.reviveSelf(me);
+                    } else if (i == FIRE) {
                         aim = id;
                         aimStartX = x;
                         aimStartY = y;
@@ -816,7 +818,14 @@ public final class BattleActivity extends Activity {
                 stroke(0x55ffffff, 2 * d);
                 c.drawCircle(80 * d, h - 80 * d, 40 * d, paint);
             }
-            button(c, FIRE, "FIRE", "", 0xbbdc2626);
+            if (me.down) {
+                float[] b = buttons[FIRE];
+                boolean ready = !me.selfUsed;
+                fill(ready ? 0xee16a34a : 0x88475569);
+                c.drawCircle(b[0], b[1], b[2], paint);
+                text(c, ready ? "REVIVE" : me.selfRevive > 0 ? "" + (int) Math.ceil(me.selfRevive) : "USED",
+                        b[0], b[1] + 5 * d, 13 * d, 0xffffffff, Paint.Align.CENTER);
+            } else button(c, FIRE, "FIRE", "", 0xbbdc2626);
             button(c, POWER, me.powerWait > 0 ? "" + (int) Math.ceil(me.powerWait) : "POWER", "",
                     me.powerWait > 0 ? 0x88475569 : 0xddca8a04);
             button(c, WALL, "Ice", "" + me.gear.walls, 0xbb0284c7);
@@ -831,7 +840,8 @@ public final class BattleActivity extends Activity {
             text(c, BattleRules.GUNS[me.gear.gun] + "   " + (me.reload > 0 ? "Reloading…"
                             : me.ammo + " / " + BattleRules.MAGAZINE[me.gear.gun]),
                     w / 2, h - 29 * d, 13 * d, 0xffffffff, Paint.Align.CENTER);
-            String middle = me.out ? "You are out — watching your squad" : me.down ? "Knocked! Crawl to a friend"
+            String middle = me.out ? "You are out — watching your squad" : me.down ? (me.selfRevive > 0 ? "Getting up…" : "Knocked! " + (int) Math.ceil(me.downLeft)
+                    + " s — tap REVIVE or crawl to a friend")
                     : me.stun > 0 ? "Stunned!" : me.medkit > 0 ? "Using medkit…" : me.focus > 0 ? "EAGLE FOCUS" : "";
             if (Math.hypot(me.x - rules.size / 2, me.y - rules.size / 2) > rules.zone && !me.out) {
                 middle = "Outside the zone! Run to the circle";
