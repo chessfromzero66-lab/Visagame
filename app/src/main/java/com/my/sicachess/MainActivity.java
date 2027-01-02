@@ -149,6 +149,13 @@ public final class MainActivity extends Activity {
                         () -> startActivity(new android.content.Intent(this, screens[k]).putExtra("game", which))));
             }
         }
+        Button social = button("📚 Social: your book and map");
+        social.setTextSize(17);
+        social.setBackground(roundBackground(0xff92400e, 16));
+        LinearLayout.LayoutParams socialParams = matchWrap();
+        socialParams.setMargins(0, 0, 0, dp(12));
+        content.addView(social, socialParams);
+        social.setOnClickListener(v -> startActivity(new android.content.Intent(this, SocialActivity.class)));
         Button winners = button("🏆 Winners board");
         winners.setTextSize(16);
         LinearLayout.LayoutParams winnersParams = matchWrap();
