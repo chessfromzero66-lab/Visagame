@@ -118,14 +118,13 @@ final class HowTo {
                 .show();
     }
 
-    static final String BALLOON = "A water fight on an island, against the computer. Offline.\n\n"
+    static final String BATTLE = "You are Akhilesh. Your squad: Ajith, Vijay and Surya. Offline.\n\n"
             + "1. Move with your left thumb.\n"
-            + "2. Hold SHOOT to fire at the nearest rival, or drag it to aim.\n"
-            + "3. Yellow boxes: T new water gun, R raincoat, + towel, I ice wall, B bomb.\n"
-            + "4. Wall puts up ice cover. Bomb flies over walls. Towel dries you.\n"
-            + "5. Survival: stay inside the circle, outside it rains. Last team dry wins.\n"
-            + "6. Team Rounds: buy with coins, first team to win 4 rounds wins.\n"
-            + "7. In teams, stand next to a knocked down friend to revive.";
+            + "2. Hold FIRE to shoot the nearest enemy, or drag it to aim. A shot through the middle is a headshot.\n"
+            + "3. POWER is Thunder Strike. Gloo puts up a wall, Frag throws a grenade, Medkit heals.\n"
+            + "4. Team Rounds: buy first, then the first squad to win 4 rounds wins.\n"
+            + "5. Island: stay inside the circle. Last squad standing wins.\n"
+            + "6. Stand next to a knocked friend to revive.";
 
     static final String MODES = "\n\nModes\n"
             + "• Team Mode: players 1, 3, 5 are Team A and players 2, 4, 6 are Team B.\n"
