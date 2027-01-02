@@ -40,7 +40,12 @@ public class BattleRulesTest {
         BattleRules r = open();
         BattleRules.Player a = at(r, "A", 0, 500, 700);
         BattleRules.Player b = at(r, "B", 1, 650, 700);
-        at(r, "C", 1, 900, 200);
+        BattleRules.Player other = at(r, "C", 1, 900, 200);
+        // Computer enemies, held still so only the shooting is tested.
+        b.human = false;
+        other.human = false;
+        b.stun = 1000;
+        other.stun = 1000;
         for (int i = 0; i < 200 && !b.out; i++) {
             r.shoot(a, 1, 0);
             r.step(0.03f);
