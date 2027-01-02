@@ -282,7 +282,7 @@ public final class BattleActivity extends Activity {
         screen("Round " + round + "   ·   " + myWins + " – " + theirWins);
         TextView left = say("", 16);
         say("Coins: " + gear.coins + "   Gun: " + BattleRules.GUNS[gear.gun] + "   Vest " + Math.round(gear.vest)
-                + "   Medkit " + gear.medkits + "   Gloo " + gear.walls + "   Frag " + gear.grenades, 14);
+                + "   Medkit " + gear.medkits + "   Ice walls " + gear.walls + "   Frag " + gear.grenades, 14);
         button("Fight!", 0xffdc2626, this::teamRound);
         int[] remaining = {seconds};
         for (int i = 0; i < BattleRules.SHOP.length; i++) {
@@ -395,7 +395,7 @@ public final class BattleActivity extends Activity {
         }
         playing = false;
         if (won) Winners.add(this, ME);
-        screen(won ? "🏆 BOOYAH! " + ME + "'s squad wins" : mode == 0 ? "The rivals win" : ME + " came #" + (rules.teamsLeft() + 1));
+        screen(won ? "🏆 VICTORY! " + ME + "'s squad wins" : mode == 0 ? "The rivals win" : ME + " came #" + (rules.teamsLeft() + 1));
         button("Play again", 0xffdc2626, this::menu);
         button("Home", 0xff334155, this::finish);
         if (mode == 0) {
@@ -819,7 +819,7 @@ public final class BattleActivity extends Activity {
             button(c, FIRE, "FIRE", "", 0xbbdc2626);
             button(c, POWER, me.powerWait > 0 ? "" + (int) Math.ceil(me.powerWait) : "POWER", "",
                     me.powerWait > 0 ? 0x88475569 : 0xddca8a04);
-            button(c, WALL, "Gloo", "" + me.gear.walls, 0xbb0284c7);
+            button(c, WALL, "Ice", "" + me.gear.walls, 0xbb0284c7);
             button(c, MEDKIT, "Medkit", "" + me.gear.medkits, 0xbb15803d);
             button(c, GRENADE, "Frag", "" + me.gear.grenades, 0xbb4d7c0f);
             button(c, RELOAD, "⟳", "", 0xbb334155);
@@ -836,7 +836,7 @@ public final class BattleActivity extends Activity {
             if (Math.hypot(me.x - rules.size / 2, me.y - rules.size / 2) > rules.zone && !me.out) {
                 middle = "Outside the zone! Run to the circle";
             }
-            if (rules.winner != -1) middle = rules.winner == me.team ? "BOOYAH!" : "Your squad is out";
+            if (rules.winner != -1) middle = rules.winner == me.team ? "VICTORY!" : "Your squad is out";
             text(c, middle, w / 2, 56 * d, 17 * d, 0xfffde047, Paint.Align.CENTER);
         }
 

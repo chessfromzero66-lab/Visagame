@@ -121,7 +121,7 @@ final class HowTo {
     static final String BATTLE = "You are Akhilesh. Your squad: Ajith, Vijay and Surya. Offline.\n\n"
             + "1. Move with your left thumb.\n"
             + "2. Hold FIRE to shoot the nearest enemy, or drag it to aim. A shot through the middle is a headshot.\n"
-            + "3. POWER is Thunder Strike. Gloo puts up a wall, Frag throws a grenade, Medkit heals.\n"
+            + "3. POWER is Thunder Strike. Ice puts up a wall, Frag throws a grenade, Medkit heals.\n"
             + "4. Team Rounds: buy first, then the first squad to win 4 rounds wins.\n"
             + "5. Island: stay inside the circle. Last squad standing wins.\n"
             + "6. Stand next to a knocked friend to revive.";

@@ -23,7 +23,7 @@ final class BattleRules {
     static final float[] SPREAD = {0.06f, 0.035f, 0.16f, 0.004f};
     static final int[] PELLETS = {1, 1, 6, 1};
 
-    static final String[] SHOP = {"AK", "M1887", "AWM", "Vest", "Medkit", "Gloo Wall", "Frag Grenade"};
+    static final String[] SHOP = {"AK", "M1887", "AWM", "Vest", "Medkit", "Ice Wall", "Frag Grenade"};
     static final int[] PRICE = {600, 500, 900, 400, 150, 200, 300};
     static final int START_COINS = 800, WIN_COINS = 900, LOSE_COINS = 600, KILL_COINS = 200;
     static final float HP = 200, BODY = 17, HEAD = 5, HEADSHOT = 1.8f, DOWN_HP = 60, DOWN_TIME = 12;
@@ -115,7 +115,7 @@ final class BattleRules {
         }
     }
 
-    /** A Gloo Wall: a short thick line that stops walking and bullets. */
+    /** An ice wall: a short thick line that stops walking and bullets. */
     static final class Wall {
         float x1, y1, x2, y2, hp = 300, life = 20;
 
