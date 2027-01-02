@@ -6,15 +6,16 @@ import java.util.Random;
 
 /** Water Balloon Battle without any Android code, so it can be tested. */
 final class BalloonRules {
-    static final String[] HEROES = {"Puyal", "Kaaval", "Kazhugu", "Maayan", "Nizhal"};
-    static final String[] SKILLS = {"Rush", "Shelter", "Eagle Eye", "Mirror", "Echo"};
+    static final String[] HEROES = {"Puyal", "Kaaval", "Kazhugu", "Maayan", "Nizhal", "Akhilesh"};
+    static final String[] SKILLS = {"Rush", "Shelter", "Eagle Eye", "Mirror", "Echo", "Tidal Wave"};
     static final String[] HERO_HELP = {
             "Rush: a quick dash that dodges water. After you soak someone you run faster.",
             "Shelter: you and nearby friends get only half as wet. Reviving a friend gives you a shield.",
             "Eagle Eye: your next 3 throws fly faster and wet more. You always throw a bit farther.",
             "Mirror: leaves a copy that fools the computer. You use towels and revive twice as fast.",
-            "Echo: shows every rival on the small map for 6 seconds. You start with one extra ice wall."};
-    static final float[] SKILL_WAIT = {9, 18, 16, 15, 20};
+            "Echo: shows every rival on the small map for 6 seconds. You start with one extra ice wall.",
+            "Tidal Wave: water bursts out on every side and you get a raincoat. You always get less wet."};
+    static final float[] SKILL_WAIT = {9, 18, 16, 15, 20, 14};
 
     static final String[] THROWERS = {"Water Pistol", "Water Sniper", "Spray Gun", "Splash Cannon"};
     static final float[] WET = {17, 55, 12, 45};
@@ -296,7 +297,21 @@ final class BalloonRules {
                 decoys.add(d);
                 p.fast = 3;
                 break;
-            default: p.echo = 6;
+            case 4: p.echo = 6; break;
+            default:
+                p.gear.coat = Math.max(p.gear.coat, 40);
+                for (int i = 0; i < 16; i++) {
+                    double angle = i * Math.PI / 8;
+                    Balloon b = new Balloon();
+                    b.x = p.x;
+                    b.y = p.y;
+                    b.vx = (float) Math.cos(angle) * 480;
+                    b.vy = (float) Math.sin(angle) * 480;
+                    b.left = 280;
+                    b.wet = 40;
+                    b.owner = p;
+                    balloons.add(b);
+                }
         }
         return true;
     }
@@ -371,6 +386,7 @@ final class BalloonRules {
     void soak(Player target, float amount, Player by) {
         if (!target.standing() || target.rush > 0) return;
         if (sheltered(target)) amount /= 2;
+        if (target.hero == 5) amount *= 0.75f;
         if (target.gear.coat > 0) {
             float taken = Math.min(target.gear.coat, amount * 0.6f);
             target.gear.coat -= taken;

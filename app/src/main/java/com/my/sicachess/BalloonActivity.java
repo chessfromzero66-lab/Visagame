@@ -29,7 +29,7 @@ public final class BalloonActivity extends Activity {
 
     private LinearLayout page;
     private Field field;
-    private int mode, level = 1, hero;
+    private int mode, level = 1, hero = 5;
     private String myName = "You";
     private boolean playing;
     private BalloonRules.Gear gear;
@@ -133,11 +133,12 @@ public final class BalloonActivity extends Activity {
             private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
             @Override
             protected void onDraw(Canvas c) {
-                c.translate(getWidth() / 2f, getHeight() / 2f);
-                c.scale(getHeight() / 44f, getHeight() / 44f);
-                avatar(c, paint, 0, 0, hero);
+                c.translate(getWidth() / 2f, 0);
+                c.scale(getHeight() / 94f, getHeight() / 94f);
+                c.translate(0, 26);
+                fullBody(c, paint, hero);
             }
-        }, new LinearLayout.LayoutParams(-1, dp(88)));
+        }, new LinearLayout.LayoutParams(-1, dp(170)));
         say(BalloonRules.HERO_HELP[hero], 14);
         button("Start", 0xff28785d, () -> {
             keep.run();
@@ -258,9 +259,30 @@ public final class BalloonActivity extends Activity {
         button("Home", 0xff303746, this::finish);
     }
 
+    /** Head, body, arms and legs for the hero picker. */
+    private static void fullBody(Canvas c, Paint paint, int hero) {
+        int[] outfit = {0xff0891b2, 0xff15803d, 0xffea580c, 0xff6d28d9, 0xff374151, 0xffb91c1c};
+        paint.setStyle(Paint.Style.FILL);
+        if (hero == 5) {
+            paint.setColor(0xfffacc15);
+            c.drawOval(-22, 10, 22, 60, paint);
+        }
+        paint.setColor(outfit[hero]);
+        c.drawRoundRect(-14, 12, 14, 42, 7, 7, paint);
+        c.drawRoundRect(-22, 15, -15, 38, 4, 4, paint);
+        c.drawRoundRect(15, 15, 22, 38, 4, 4, paint);
+        paint.setColor(0xff1f2937);
+        c.drawRect(-12, 40, -2, 60, paint);
+        c.drawRect(2, 40, 12, 60, paint);
+        paint.setColor(0xffe5e7eb);
+        c.drawRoundRect(-14, 59, -1, 65, 3, 3, paint);
+        c.drawRoundRect(1, 59, 14, 65, 3, 3, paint);
+        avatar(c, paint, 0, 0, hero);
+    }
+
     /** Each hero's cartoon head: headband, helmet, cap with feather, hood or mask. */
     private static void avatar(Canvas c, Paint paint, float x, float y, int hero) {
-        int[] skin = {0xffc68642, 0xffa86b3c, 0xffd99a62, 0xffb97a4a, 0xff9c6236};
+        int[] skin = {0xffc68642, 0xffa86b3c, 0xffd99a62, 0xffb97a4a, 0xff9c6236, 0xffc08050};
         paint.setStyle(Paint.Style.FILL);
         paint.setColor(skin[hero]);
         c.drawCircle(x, y, 13, paint);
@@ -282,6 +304,13 @@ public final class BalloonActivity extends Activity {
         } else if (hero == 3) {
             paint.setColor(0xff7c3aed);
             c.drawArc(x - 16, y - 18, x + 16, y + 14, 150, 240, false, paint);
+        } else if (hero == 5) {
+            // Tall swept hair with a gold band.
+            paint.setColor(0xff161616);
+            c.drawArc(x - 14, y - 19, x + 14, y + 9, 180, 180, true, paint);
+            c.drawOval(x - 8, y - 24, x + 14, y - 10, paint);
+            paint.setColor(0xfffacc15);
+            c.drawRect(x - 13, y - 8, x + 13, y - 5, paint);
         } else {
             paint.setColor(0xff111827);
             c.drawArc(x - 13, y - 13, x + 13, y + 13, 10, 160, false, paint);
