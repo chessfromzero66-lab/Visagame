@@ -117,4 +117,25 @@ final class HowTo {
                 .setNegativeButton(play == null ? null : "Back", null)
                 .show();
     }
+
+    static final String MODES = "\n\nModes\n"
+            + "• Team Mode: players 1, 3, 5 are Team A and players 2, 4, 6 are Team B.\n"
+            + "• Computer Mode: you play and computers fill the other places.\n"
+            + "• 2 players: choose two players and pass the phone to each other.";
+
+    static final String CHARADES = "Players: 2 to 10\n\n"
+            + "1. The actor looks at the secret word alone.\n"
+            + "2. Act it out without speaking, in 60 seconds.\n"
+            + "3. If a player guesses it, the actor and the guesser get 1 point. In Team Mode the team gets 1 point.\n"
+            + "4. The computer cannot watch acting, so in Computer Mode you guess emoji clues instead." + MODES;
+
+    static final String TRUTHS = "Players: 2 to 10\n\n"
+            + "1. Say two true things and one lie about yourself. You may type them.\n"
+            + "2. Secretly choose which one is the lie.\n"
+            + "3. The others guess the lie. A right guess gets 1 point. Each wrong guess gives you 1 point.\n"
+            + "4. In Team Mode the other team makes one guess together." + MODES;
+
+    static final String TOURNAMENT = "Players: 2 to 10\n\n"
+            + "Round 1 is Dumb Charades and round 2 is Two Truths and a Lie. "
+            + "Points add up and the highest total wins." + MODES;
 }

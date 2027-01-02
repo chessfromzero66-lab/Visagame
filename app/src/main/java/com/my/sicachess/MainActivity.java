@@ -112,6 +112,7 @@ public final class MainActivity extends Activity {
                 () -> startActivity(new android.content.Intent(this, SecretWordActivity.class))));
         int[] colors = {0xff9f1239, 0xff0f766e, 0xff6d28d9, 0xffb45309, 0xff1d4ed8};
         for (int i = 0; i < PartyActivity.NAMES.length; i++) {
+            if ("Spy Hunt".equals(PartyActivity.NAMES[i])) continue;
             int game = i;
             Button party = button("Play " + PartyActivity.NAMES[i]);
             party.setTextSize(17);
@@ -131,10 +132,10 @@ public final class MainActivity extends Activity {
         content.addView(moreChess, moreChessParams);
         moreChess.setOnClickListener(v -> HowTo.show(this, "Chess", HowTo.CHESS,
                 () -> startActivity(new android.content.Intent(this, ChessActivity.class))));
-        String[][] newer = {WordGameActivity.NAMES, BoardGameActivity.NAMES, HistoryGameActivity.NAMES};
-        String[][] newerRules = {WordGameActivity.RULES, BoardGameActivity.RULES, HistoryGameActivity.RULES};
-        Class<?>[] screens = {WordGameActivity.class, BoardGameActivity.class, HistoryGameActivity.class};
-        int[] shades = {0xff0369a1, 0xff4d7c0f, 0xff92400e};
+        String[][] newer = {ShowGameActivity.NAMES, WordGameActivity.NAMES, BoardGameActivity.NAMES, HistoryGameActivity.NAMES};
+        String[][] newerRules = {ShowGameActivity.RULES, WordGameActivity.RULES, BoardGameActivity.RULES, HistoryGameActivity.RULES};
+        Class<?>[] screens = {ShowGameActivity.class, WordGameActivity.class, BoardGameActivity.class, HistoryGameActivity.class};
+        int[] shades = {0xffbe185d, 0xff0369a1, 0xff4d7c0f, 0xff92400e};
         for (int kind = 0; kind < newer.length; kind++) {
             for (int i = 0; i < newer[kind].length; i++) {
                 int k = kind, which = i;
