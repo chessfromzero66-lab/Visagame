@@ -7,15 +7,16 @@ import java.util.Random;
 /** Water Balloon Battle without any Android code, so it can be tested. */
 final class BalloonRules {
     static final String[] HEROES = {"Puyal", "Kaaval", "Kazhugu", "Maayan", "Nizhal", "Akhilesh"};
-    static final String[] SKILLS = {"Rush", "Shelter", "Eagle Eye", "Mirror", "Echo", "Tidal Wave"};
+    static final String[] SKILLS = {"Rush", "Shelter", "Eagle Eye", "Mirror", "Echo", "Thunder Tide"};
     static final String[] HERO_HELP = {
             "Rush: a quick dash that dodges water. After you soak someone you run faster.",
             "Shelter: you and nearby friends get only half as wet. Reviving a friend gives you a shield.",
             "Eagle Eye: your next 3 throws fly faster and wet more. You always throw a bit farther.",
             "Mirror: leaves a copy that fools the computer. You use towels and revive twice as fast.",
             "Echo: shows every rival on the small map for 6 seconds. You start with one extra ice wall.",
-            "Tidal Wave: water bursts out on every side and you get a raincoat. You always get less wet."};
-    static final float[] SKILL_WAIT = {9, 18, 16, 15, 20, 14};
+            "Thunder Tide: lightning hits nearby rivals and freezes them for a moment, then a wave bursts out. "
+                    + "You get a raincoat and always get less wet."};
+    static final float[] SKILL_WAIT = {9, 18, 16, 15, 20, 16};
 
     static final String[] THROWERS = {"Water Pistol", "Water Sniper", "Spray Gun", "Splash Cannon"};
     static final float[] WET = {17, 55, 12, 45};
@@ -73,7 +74,7 @@ final class BalloonRules {
         boolean human, out, down;
         float x, y, dry = 100, aimX = 1, aimY;
         Gear gear = new Gear();
-        float wait, skillWait, downLeft, revive, towel, rush, fast, shelter, echo;
+        float stun, wait, skillWait, downLeft, revive, towel, rush, fast, shelter, echo;
         int eagle;
         float botThink, strafe = 1, wanderX, wanderY, lastX, lastY, stuck;
 
@@ -144,6 +145,8 @@ final class BalloonRules {
     final List<Decoy> decoys = new ArrayList<>();
     final List<String> news = new ArrayList<>();
     float time, zoneX, zoneY, zone;
+    /** Lightning strikes still being drawn: x, y and time left. */
+    final List<float[]> bolts = new ArrayList<>();
     /** -1 while playing, otherwise the winning team (-2 if nobody is left). */
     int winner = -1;
 
@@ -220,7 +223,7 @@ final class BalloonRules {
     /** Move in a direction; dx and dy are between -1 and 1. */
     void move(Player p, float dx, float dy, float dt) {
         float length = (float) Math.hypot(dx, dy);
-        if (p.out || length < 0.05f) return;
+        if (p.out || p.stun > 0 || length < 0.05f) return;
         if (length > 1) {
             dx /= length;
             dy /= length;
@@ -254,7 +257,7 @@ final class BalloonRules {
 
     boolean throwAt(Player p, float dx, float dy) {
         float length = (float) Math.hypot(dx, dy);
-        if (!p.standing() || p.wait > 0 || winner != -1 || length < 0.001f) return false;
+        if (!p.standing() || p.stun > 0 || p.wait > 0 || winner != -1 || length < 0.001f) return false;
         dx /= length;
         dy /= length;
         p.aimX = dx;
@@ -283,7 +286,7 @@ final class BalloonRules {
     }
 
     boolean useSkill(Player p) {
-        if (!p.standing() || p.skillWait > 0 || winner != -1) return false;
+        if (!p.standing() || p.stun > 0 || p.skillWait > 0 || winner != -1) return false;
         p.skillWait = SKILL_WAIT[p.hero];
         switch (p.hero) {
             case 0: p.rush = 0.35f; break;
@@ -300,6 +303,15 @@ final class BalloonRules {
             case 4: p.echo = 6; break;
             default:
                 p.gear.coat = Math.max(p.gear.coat, 40);
+                // Thunder first, then the tide.
+                for (Player rival : players) {
+                    if (rival.team != p.team && rival.standing()
+                            && Math.hypot(rival.x - p.x, rival.y - p.y) < 340) {
+                        bolts.add(new float[] {rival.x, rival.y, 0.5f});
+                        rival.stun = 1.2f;
+                        soak(rival, 20, p);
+                    }
+                }
                 for (int i = 0; i < 16; i++) {
                     double angle = i * Math.PI / 8;
                     Balloon b = new Balloon();
@@ -337,7 +349,7 @@ final class BalloonRules {
 
     /** A bomb is lobbed, so it flies over walls and huts. */
     boolean throwBomb(Player p, float tx, float ty) {
-        if (!p.standing() || p.gear.bombs == 0 || winner != -1) return false;
+        if (!p.standing() || p.stun > 0 || p.gear.bombs == 0 || winner != -1) return false;
         float dx = tx - p.x, dy = ty - p.y;
         float far = (float) Math.hypot(dx, dy);
         if (far > BOMB_RANGE) {
@@ -440,6 +452,7 @@ final class BalloonRules {
         for (Player p : players) {
             if (p.out) continue;
             p.wait = Math.max(0, p.wait - dt);
+            p.stun = Math.max(0, p.stun - dt);
             p.skillWait = Math.max(0, p.skillWait - dt);
             p.rush = Math.max(0, p.rush - dt);
             p.fast = Math.max(0, p.fast - dt);
@@ -464,6 +477,10 @@ final class BalloonRules {
             if (p.standing()) pickUp(p);
         }
         revive(dt);
+        for (int i = bolts.size() - 1; i >= 0; i--) {
+            bolts.get(i)[2] -= dt;
+            if (bolts.get(i)[2] <= 0) bolts.remove(i);
+        }
         fly(dt);
         explode(dt);
         for (int i = walls.size() - 1; i >= 0; i--) {
@@ -570,6 +587,7 @@ final class BalloonRules {
             }
             return;
         }
+        if (p.stun > 0) return;
         p.botThink -= dt;
         if (p.botThink <= 0) {
             p.botThink = 0.6f + random.nextFloat();

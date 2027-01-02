@@ -75,14 +75,15 @@ public class BalloonRulesTest {
         assertEquals(40, a.dry, 0.1);
     }
 
-    @Test public void tidalWaveSoaksRivalsAround() {
+    @Test public void thunderTideStunsAndSoaksRivals() {
         BalloonRules r = open();
         BalloonRules.Player a = r.add("A", 0, 5, true, 450, 450);
         BalloonRules.Player b = r.add("B", 1, 0, true, 450, 450);
         a.x = 450; a.y = 450; b.x = 330; b.y = 450;
         assertTrue(r.useSkill(a));
+        assertFalse(r.throwAt(b, 1, 0));
         for (int i = 0; i < 20; i++) r.step(0.03f);
-        assertEquals(60, b.dry, 0.1);
+        assertEquals(40, b.dry, 0.1);
         assertEquals(40, a.gear.coat, 0.1);
     }
 

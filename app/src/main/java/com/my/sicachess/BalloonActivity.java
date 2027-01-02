@@ -597,6 +597,16 @@ public final class BalloonActivity extends Activity {
                         9 + (float) Math.sin(t * Math.PI) * 9, b.owner.team == me.team ? 0xff1d4ed8 : 0xffbe123c);
             }
             for (float[] burst : rules.bursts) circle(c, burst[0], burst[1], BalloonRules.BOMB_AREA, 0x8893c5fd);
+            for (float[] bolt : rules.bolts) {
+                // A zigzag from the sky down to the rival.
+                paint.setStrokeWidth(8);
+                paint.setColor(0xfffde047);
+                float bx = bolt[0], by = bolt[1];
+                c.drawLine(bx + 18, by - 150, bx - 12, by - 95, paint);
+                c.drawLine(bx - 12, by - 95, bx + 14, by - 60, paint);
+                c.drawLine(bx + 14, by - 60, bx, by, paint);
+                ring(c, bx, by, 26, 0xfffde047, 4);
+            }
             if (aim >= 0 && Math.hypot(aimX, aimY) > 25 * d) {
                 float length = (float) Math.hypot(aimX, aimY), reach = rules.range(me);
                 paint.setStrokeWidth(4);
