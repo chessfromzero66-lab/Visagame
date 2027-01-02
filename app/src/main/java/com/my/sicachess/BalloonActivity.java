@@ -261,7 +261,7 @@ public final class BalloonActivity extends Activity {
 
     /** Head, body, arms and legs for the hero picker. */
     private static void fullBody(Canvas c, Paint paint, int hero) {
-        int[] outfit = {0xff0891b2, 0xff15803d, 0xffea580c, 0xff6d28d9, 0xff374151, 0xffb91c1c};
+        int[] outfit = {0xff0891b2, 0xff15803d, 0xffea580c, 0xff6d28d9, 0xff374151, 0xff6b7280};
         paint.setStyle(Paint.Style.FILL);
         if (hero == 5) {
             paint.setColor(0xfffacc15);
@@ -278,6 +278,24 @@ public final class BalloonActivity extends Activity {
         c.drawRoundRect(-14, 59, -1, 65, 3, 3, paint);
         c.drawRoundRect(1, 59, 14, 65, 3, 3, paint);
         avatar(c, paint, 0, 0, hero);
+        if (hero == 5) {
+            // Hoodie strings and pocket, and a basketball spinning on one finger.
+            paint.setColor(0xff374151);
+            c.drawRect(-5, 13, -4, 26, paint);
+            c.drawRect(4, 13, 5, 26, paint);
+            c.drawRoundRect(-9, 29, 9, 37, 4, 4, paint);
+            paint.setColor(0xff6b7280);
+            c.drawRoundRect(-30, 14, -17, 21, 3, 3, paint);
+            c.drawRoundRect(-31, 2, -25, 19, 3, 3, paint);
+            paint.setColor(0xffc08050);
+            c.drawCircle(-28, 1, 4, paint);
+            c.drawRect(-29, -6, -27, 0, paint);
+            paint.setColor(0xffc2611f);
+            c.drawCircle(-28, -16, 10, paint);
+            paint.setColor(0xff3b1d0a);
+            c.drawRect(-38, -16.6f, -18, -15.4f, paint);
+            c.drawRect(-28.6f, -26, -27.4f, -6, paint);
+        }
     }
 
     /** Each hero's cartoon head: headband, helmet, cap with feather, hood or mask. */
@@ -305,12 +323,14 @@ public final class BalloonActivity extends Activity {
             paint.setColor(0xff7c3aed);
             c.drawArc(x - 16, y - 18, x + 16, y + 14, 150, 240, false, paint);
         } else if (hero == 5) {
-            // Tall swept hair with a gold band.
-            paint.setColor(0xff161616);
-            c.drawArc(x - 14, y - 19, x + 14, y + 9, 180, 180, true, paint);
-            c.drawOval(x - 8, y - 24, x + 14, y - 10, paint);
-            paint.setColor(0xfffacc15);
-            c.drawRect(x - 13, y - 8, x + 13, y - 5, paint);
+            // Grey hood up, with thick black hair falling over the forehead.
+            paint.setColor(0xff6b7280);
+            c.drawArc(x - 18, y - 20, x + 18, y + 16, 140, 260, false, paint);
+            paint.setColor(skin[hero]);
+            c.drawCircle(x, y + 1, 12, paint);
+            paint.setColor(0xff141010);
+            c.drawArc(x - 13, y - 15, x + 13, y + 7, 180, 180, true, paint);
+            c.drawOval(x - 12, y - 9, x + 3, y - 2, paint);
         } else {
             paint.setColor(0xff111827);
             c.drawArc(x - 13, y - 13, x + 13, y + 13, 10, 160, false, paint);
