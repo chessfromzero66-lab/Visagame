@@ -19,9 +19,9 @@ import java.util.Locale;
 import java.util.Random;
 import java.util.Set;
 
-/** Aadu Puli Aattam, Four in a Row, Memory Match, Atlas and 20 Questions. */
+/** Aadu Puli Aattam, Four in a Row, Memory Match, Atlas, 20 Questions and Flag and Capital. */
 public class MoreGameActivity extends GameBase {
-    static final String[] NAMES = {"Aadu Puli Aattam", "Four in a Row", "Memory Match", "Atlas", "20 Questions"};
+    static final String[] NAMES = {"Aadu Puli Aattam", "Four in a Row", "Memory Match", "Atlas", "20 Questions", "Flag and Capital"};
     static final String[] RULES = {
             "Players: 2, or you against the computer\n\n"
                     + "1. One side has 3 tigers. The other has 15 goats.\n"
@@ -42,7 +42,11 @@ public class MoreGameActivity extends GameBase {
                     + "1. One player thinks of a secret. Only that player sees it.\n"
                     + "2. The others ask up to 20 yes or no questions aloud.\n"
                     + "3. A right guess gets the guesser 1 point. If nobody guesses, the keeper gets 1 point.\n"
-                    + "Against the computer, you tap questions to find its secret animal."};
+                    + "Against the computer, you tap questions to find its secret animal.",
+            "Players: 1 to 4\n\n"
+                    + "1. Look at the flag and choose the country. That is 1 point.\n"
+                    + "2. If you are right, choose its capital for 1 more point.\n"
+                    + "3. Each player gets 5 flags."};
 
     private static final String[][] PAIRS = {{"India", "New Delhi"}, {"Japan", "Tokyo"}, {"France", "Paris"},
             {"China", "Beijing"}, {"Russia", "Moscow"}, {"Egypt", "Cairo"}, {"Italy", "Rome"}, {"Nepal", "Kathmandu"},
@@ -81,6 +85,21 @@ public class MoreGameActivity extends GameBase {
             {"Frog", "nynnynny"}, {"Bat", "nnynnnnn"}, {"Zebra", "ynnyynny"}, {"Penguin", "nynnnnyn"},
             {"Butterfly", "nnyynnny"}};
 
+    /** {flag, country, capital} */
+    static final String[][] FLAGS = {{"🇮🇳", "India", "New Delhi"}, {"🇯🇵", "Japan", "Tokyo"},
+            {"🇫🇷", "France", "Paris"}, {"🇨🇳", "China", "Beijing"}, {"🇷🇺", "Russia", "Moscow"},
+            {"🇪🇬", "Egypt", "Cairo"}, {"🇮🇹", "Italy", "Rome"}, {"🇳🇵", "Nepal", "Kathmandu"},
+            {"🇱🇰", "Sri Lanka", "Sri Jayawardenepura Kotte"}, {"🇦🇺", "Australia", "Canberra"},
+            {"🇨🇦", "Canada", "Ottawa"}, {"🇩🇪", "Germany", "Berlin"}, {"🇪🇸", "Spain", "Madrid"},
+            {"🇹🇭", "Thailand", "Bangkok"}, {"🇰🇪", "Kenya", "Nairobi"}, {"🇧🇷", "Brazil", "Brasília"},
+            {"🇺🇸", "United States", "Washington, D.C."}, {"🇬🇧", "United Kingdom", "London"},
+            {"🇧🇩", "Bangladesh", "Dhaka"}, {"🇧🇹", "Bhutan", "Thimphu"}, {"🇲🇻", "Maldives", "Malé"},
+            {"🇸🇬", "Singapore", "Singapore"}, {"🇰🇷", "South Korea", "Seoul"}, {"🇸🇦", "Saudi Arabia", "Riyadh"},
+            {"🇬🇷", "Greece", "Athens"}, {"🇦🇷", "Argentina", "Buenos Aires"}, {"🇲🇽", "Mexico", "Mexico City"},
+            {"🇳🇴", "Norway", "Oslo"}};
+    private static final int FLAGS_EACH = 5;
+    private final List<String[]> flags = new ArrayList<>();
+
     private final Random random = new Random();
     private int kind, turn;
     private boolean over;
@@ -90,8 +109,8 @@ public class MoreGameActivity extends GameBase {
         return NAMES[kind];
     }
     @Override String rules() { return RULES[kind]; }
-    @Override int min() { return kind == 2 ? 1 : 2; }
-    @Override int max() { return kind <= 1 ? 2 : kind == 2 ? 4 : 8; }
+    @Override int min() { return kind == 2 || kind == 5 ? 1 : 2; }
+    @Override int max() { return kind <= 1 ? 2 : kind == 2 || kind == 5 ? 4 : 8; }
 
     @Override
     void start() {
@@ -101,7 +120,8 @@ public class MoreGameActivity extends GameBase {
         else if (kind == 1) coins();
         else if (kind == 2) memory();
         else if (kind == 3) atlas();
-        else secrets();
+        else if (kind == 4) secrets();
+        else flagGame();
     }
 
     private void win(String winner, boolean person) {
@@ -110,6 +130,72 @@ public class MoreGameActivity extends GameBase {
         if (person) Winners.add(this, winner);
         say("🏆 " + winner + " wins!", 22);
         again();
+    }
+
+    // ---- Flag and Capital ----
+
+    private void flagGame() {
+        points = new int[names.size()];
+        flags.clear();
+        Collections.addAll(flags, FLAGS);
+        Collections.shuffle(flags);
+        flag();
+    }
+
+    private void flag() {
+        if (turn >= names.size() * FLAGS_EACH) {
+            results(points, "points");
+            return;
+        }
+        int player = turn % names.size();
+        String[] f = flags.get(turn % flags.size());
+        screen(names.get(player) + "'s flag");
+        say(f[0], 96);
+        if (isBot(player)) {
+            say("🤖 Thinking…", 18);
+            later(() -> {
+                int won = random.nextInt(10) < 6 ? (random.nextBoolean() ? 2 : 1) : 0;
+                points[player] += won;
+                shown(f, names.get(player) + " got " + won);
+            });
+            return;
+        }
+        say("Which country?", 18);
+        choose(f, 1, country -> {
+            if (!country.equals(f[1])) {
+                shown(f, "❌ Wrong");
+                return;
+            }
+            points[player]++;
+            screen("✅ " + f[1]);
+            say(f[0], 64);
+            say("What is its capital?", 18);
+            choose(f, 2, capital -> {
+                boolean right = capital.equals(f[2]);
+                if (right) points[player]++;
+                shown(f, right ? "✅ Correct!" : "❌ Wrong");
+            });
+        });
+    }
+
+    /** Four buttons: the right country or capital and three others. */
+    private void choose(String[] right, int column, java.util.function.Consumer<String> picked) {
+        List<String> choices = new ArrayList<>();
+        choices.add(right[column]);
+        while (choices.size() < 4) {
+            String other = FLAGS[random.nextInt(FLAGS.length)][column];
+            if (!choices.contains(other)) choices.add(other);
+        }
+        Collections.shuffle(choices);
+        for (String c : choices) button(c, 0xff303746, () -> picked.accept(c));
+    }
+
+    private void shown(String[] f, String title) {
+        turn++;
+        screen(title);
+        say(f[0], 64);
+        say(f[1] + ": " + f[2], 22);
+        button("Next", 0xff28785d, this::flag);
     }
 
     // ---- Aadu Puli Aattam ----
