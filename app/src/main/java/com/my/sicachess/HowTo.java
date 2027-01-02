@@ -120,9 +120,9 @@ final class HowTo {
 
     static final String BALLOON = "A water fight on an island, against the computer. Offline.\n\n"
             + "1. Move with your left thumb.\n"
-            + "2. Tap THROW to throw at the nearest rival, or drag it to aim.\n"
-            + "3. Yellow boxes: T new thrower, R raincoat, + towel, U umbrella.\n"
-            + "4. Towel dries you. Umbrella blocks balloons.\n"
+            + "2. Hold SHOOT to fire at the nearest rival, or drag it to aim.\n"
+            + "3. Yellow boxes: T new water gun, R raincoat, + towel, I ice wall, B bomb.\n"
+            + "4. Wall puts up ice cover. Bomb flies over walls. Towel dries you.\n"
             + "5. Survival: stay inside the circle, outside it rains. Last team dry wins.\n"
             + "6. Team Rounds: buy with coins, first team to win 4 rounds wins.\n"
             + "7. In teams, stand next to a knocked down friend to revive.";

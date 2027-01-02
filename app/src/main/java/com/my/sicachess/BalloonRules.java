@@ -13,22 +13,23 @@ final class BalloonRules {
             "Shelter: you and nearby friends get only half as wet. Reviving a friend gives you a shield.",
             "Eagle Eye: your next 3 throws fly faster and wet more. You always throw a bit farther.",
             "Mirror: leaves a copy that fools the computer. You use towels and revive twice as fast.",
-            "Echo: shows every rival on the small map for 6 seconds. You start with one extra umbrella."};
+            "Echo: shows every rival on the small map for 6 seconds. You start with one extra ice wall."};
     static final float[] SKILL_WAIT = {9, 18, 16, 15, 20};
 
-    static final String[] THROWERS = {"Balloon", "Long Sling", "Triple Pop", "Big Splash"};
-    static final float[] WET = {34, 55, 22, 45};
-    static final float[] WAIT = {0.8f, 1.5f, 1.1f, 1.8f};
+    static final String[] THROWERS = {"Water Pistol", "Water Sniper", "Spray Gun", "Splash Cannon"};
+    static final float[] WET = {17, 55, 12, 45};
+    static final float[] WAIT = {0.35f, 1.4f, 0.55f, 1.6f};
     static final float[] RANGE = {330, 540, 270, 340};
     static final float[] SPEED = {520, 820, 500, 430};
 
-    static final String[] SHOP = {"Long Sling", "Triple Pop", "Big Splash", "Raincoat", "Towel", "Umbrella"};
-    static final int[] PRICE = {600, 500, 700, 400, 150, 200};
+    static final String[] SHOP = {"Water Sniper", "Spray Gun", "Splash Cannon", "Raincoat", "Towel", "Ice Wall", "Water Bomb"};
+    static final int[] PRICE = {600, 500, 700, 400, 150, 200, 300};
     static final int START_COINS = 500, WIN_COINS = 900, LOSE_COINS = 600, SOAK_COINS = 200;
     static final float BODY = 16, DOWN_TIME = 12, REVIVE_TIME = 3, TOWEL_TIME = 2;
+    static final float BOMB_TIME = 0.9f, BOMB_AREA = 110, BOMB_WET = 60, BOMB_RANGE = 360;
 
     static final class Gear {
-        int coins = START_COINS, thrower = 0, towels = 1, umbrellas = 1;
+        int coins = START_COINS, thrower = 0, towels = 1, walls = 2, bombs = 1;
         float coat;
 
         Gear copy() {
@@ -36,7 +37,8 @@ final class BalloonRules {
             g.coins = coins;
             g.thrower = thrower;
             g.towels = towels;
-            g.umbrellas = umbrellas;
+            g.walls = walls;
+            g.bombs = bombs;
             g.coat = coat;
             return g;
         }
@@ -52,9 +54,12 @@ final class BalloonRules {
             } else if (item == 4) {
                 if (towels >= 3) return false;
                 towels++;
+            } else if (item == 5) {
+                if (walls >= 5) return false;
+                walls++;
             } else {
-                if (umbrellas >= 4) return false;
-                umbrellas++;
+                if (bombs >= 3) return false;
+                bombs++;
             }
             coins -= PRICE[item];
             return true;
@@ -96,8 +101,20 @@ final class BalloonRules {
         }
     }
 
-    static final class Umbrella {
-        float x, y, hp = 100, life = 15;
+    static final class Wall {
+        float x1, y1, x2, y2, hp = 150, life = 15;
+
+        float distance(float px, float py) {
+            float dx = x2 - x1, dy = y2 - y1;
+            float t = ((px - x1) * dx + (py - y1) * dy) / Math.max(1, dx * dx + dy * dy);
+            t = Math.max(0, Math.min(1, t));
+            return (float) Math.hypot(px - x1 - t * dx, py - y1 - t * dy);
+        }
+    }
+
+    static final class Bomb {
+        float fromX, fromY, x, y, fuse = BOMB_TIME;
+        Player owner;
     }
 
     static final class Crate {
@@ -118,7 +135,10 @@ final class BalloonRules {
     final List<Player> players = new ArrayList<>();
     final List<Balloon> balloons = new ArrayList<>();
     final List<Box> huts = new ArrayList<>();
-    final List<Umbrella> umbrellas = new ArrayList<>();
+    final List<Wall> walls = new ArrayList<>();
+    final List<Bomb> bombs = new ArrayList<>();
+    /** Places where a bomb has just burst, with the time left to draw them. */
+    final List<float[]> bursts = new ArrayList<>();
     final List<Crate> crates = new ArrayList<>();
     final List<Decoy> decoys = new ArrayList<>();
     final List<String> news = new ArrayList<>();
@@ -173,7 +193,7 @@ final class BalloonRules {
         p.y = at[1];
         p.wanderX = p.x;
         p.wanderY = p.y;
-        if (hero == 4) p.gear.umbrellas++;
+        if (hero == 4) p.gear.walls++;
         players.add(p);
         return p;
     }
@@ -208,10 +228,23 @@ final class BalloonRules {
         if (p.rush > 0) speed = 420;
         else if (p.fast > 0) speed *= 1.3f;
         if (p.towel > 0) speed *= 0.5f;
-        float nx = clamp(p.x + dx * speed * dt);
-        if (!blocked(nx, p.y, BODY)) p.x = nx;
-        float ny = clamp(p.y + dy * speed * dt);
-        if (!blocked(p.x, ny, BODY)) p.y = ny;
+        // Short steps, so a quick dash cannot jump through a wall.
+        int steps = (int) (speed * dt / 6) + 1;
+        for (int i = 0; i < steps; i++) {
+            float nx = clamp(p.x + dx * speed * dt / steps);
+            if (!blocked(nx, p.y, BODY) && !walled(p.x, p.y, nx, p.y)) p.x = nx;
+            float ny = clamp(p.y + dy * speed * dt / steps);
+            if (!blocked(p.x, ny, BODY) && !walled(p.x, p.y, p.x, ny)) p.y = ny;
+        }
+    }
+
+    /** True if this step goes into an ice wall. Stepping away is always allowed. */
+    private boolean walled(float x, float y, float nx, float ny) {
+        for (Wall w : walls) {
+            float next = w.distance(nx, ny);
+            if (next < BODY + 5 && next < w.distance(x, y)) return true;
+        }
+        return false;
     }
 
     float range(Player p) {
@@ -274,15 +307,57 @@ final class BalloonRules {
         return true;
     }
 
-    boolean openUmbrella(Player p) {
-        if (!p.standing() || p.gear.umbrellas == 0) return false;
-        float x = p.x + p.aimX * 45, y = p.y + p.aimY * 45;
-        Umbrella u = new Umbrella();
-        u.x = clamp(x);
-        u.y = clamp(y);
-        umbrellas.add(u);
-        p.gear.umbrellas--;
+    boolean buildWall(Player p) {
+        if (!p.standing() || p.gear.walls == 0 || winner != -1) return false;
+        float cx = p.x + p.aimX * 42, cy = p.y + p.aimY * 42;
+        Wall w = new Wall();
+        w.x1 = cx - p.aimY * 45;
+        w.y1 = cy + p.aimX * 45;
+        w.x2 = cx + p.aimY * 45;
+        w.y2 = cy - p.aimX * 45;
+        walls.add(w);
+        p.gear.walls--;
         return true;
+    }
+
+    /** A bomb is lobbed, so it flies over walls and huts. */
+    boolean throwBomb(Player p, float tx, float ty) {
+        if (!p.standing() || p.gear.bombs == 0 || winner != -1) return false;
+        float dx = tx - p.x, dy = ty - p.y;
+        float far = (float) Math.hypot(dx, dy);
+        if (far > BOMB_RANGE) {
+            dx *= BOMB_RANGE / far;
+            dy *= BOMB_RANGE / far;
+        }
+        Bomb b = new Bomb();
+        b.fromX = p.x;
+        b.fromY = p.y;
+        b.x = clamp(p.x + dx);
+        b.y = clamp(p.y + dy);
+        b.owner = p;
+        bombs.add(b);
+        p.gear.bombs--;
+        return true;
+    }
+
+    private void explode(float dt) {
+        for (int i = bursts.size() - 1; i >= 0; i--) {
+            bursts.get(i)[2] -= dt;
+            if (bursts.get(i)[2] <= 0) bursts.remove(i);
+        }
+        for (int i = bombs.size() - 1; i >= 0; i--) {
+            Bomb b = bombs.get(i);
+            b.fuse -= dt;
+            if (b.fuse > 0) continue;
+            bombs.remove(i);
+            bursts.add(new float[] {b.x, b.y, 0.4f});
+            for (Wall w : walls) if (w.distance(b.x, b.y) < BOMB_AREA) w.hp -= 100;
+            for (Player p : players) {
+                if (p.team != b.owner.team && Math.hypot(p.x - b.x, p.y - b.y) < BOMB_AREA) {
+                    soak(p, BOMB_WET, b.owner);
+                }
+            }
+        }
     }
 
     private boolean sheltered(Player p) {
@@ -344,7 +419,7 @@ final class BalloonRules {
         time += dt;
         if (shrinking) {
             // 20 seconds of calm, then the dry circle closes over about three and a half minutes.
-            if (time > 20) zone = Math.max(60, zone - size * 0.75f / 210f * dt);
+            if (time > 30) zone = Math.max(60, zone - size * 0.75f / 270f * dt);
         }
         for (Player p : players) {
             if (p.out) continue;
@@ -363,7 +438,7 @@ final class BalloonRules {
             }
             if (!p.human) bot(p, dt);
             if (shrinking && Math.hypot(p.x - zoneX, p.y - zoneY) > zone) {
-                float rain = (time > 130 ? 12 : 6) * dt;
+                float rain = (time > 170 ? 12 : 6) * dt;
                 if (p.down) p.downLeft -= dt;
                 else {
                     p.dry -= rain;
@@ -374,10 +449,11 @@ final class BalloonRules {
         }
         revive(dt);
         fly(dt);
-        for (int i = umbrellas.size() - 1; i >= 0; i--) {
-            Umbrella u = umbrellas.get(i);
-            u.life -= dt;
-            if (u.life <= 0 || u.hp <= 0) umbrellas.remove(i);
+        explode(dt);
+        for (int i = walls.size() - 1; i >= 0; i--) {
+            Wall w = walls.get(i);
+            w.life -= dt;
+            if (w.life <= 0 || w.hp <= 0) walls.remove(i);
         }
         for (int i = decoys.size() - 1; i >= 0; i--) {
             decoys.get(i).life -= dt;
@@ -441,10 +517,9 @@ final class BalloonRules {
                 if (b.left <= 0 || b.x < 0 || b.y < 0 || b.x > size || b.y > size || blocked(b.x, b.y, 5)) {
                     burst = true;
                 }
-                for (Umbrella u : umbrellas) {
-                    if (!burst && u.hp > 0 && Math.hypot(u.x - b.x, u.y - b.y) < 30
-                            && Math.hypot(u.x - b.owner.x, u.y - b.owner.y) > 60) {
-                        u.hp -= b.wet;
+                for (Wall w : walls) {
+                    if (!burst && w.hp > 0 && w.distance(b.x, b.y) < 9) {
+                        w.hp -= b.wet;
                         burst = true;
                     }
                 }
@@ -503,13 +578,18 @@ final class BalloonRules {
         }
         if (enemy != null) {
             if (p.skillWait <= 0 && random.nextFloat() < 0.4f * dt) useSkill(p);
-            if (best < range(p) && p.wait <= 0 && random.nextFloat() < dt * (level + 1) * 1.2f) {
+            if (best > 130 && random.nextFloat() < 0.08f * (level + 1) * dt) throwBomb(p, aimAtX, aimAtY);
+            if (best < range(p) && p.wait <= 0 && random.nextFloat() < dt * (level + 1) * 2f) {
                 float[] miss = {0.28f, 0.16f, 0.07f};
                 double angle = Math.atan2(aimAtY - p.y, aimAtX - p.x) + (random.nextFloat() * 2 - 1) * miss[level];
                 throwAt(p, (float) Math.cos(angle), (float) Math.sin(angle));
             }
             if (p.dry < 40 && best > 200) {
-                if (useTowel(p)) openUmbrella(p);
+                if (useTowel(p)) {
+                    p.aimX = (enemy.x - p.x) / best;
+                    p.aimY = (enemy.y - p.y) / best;
+                    buildWall(p);
+                }
             }
         } else if (p.dry < 70) {
             useTowel(p);

@@ -129,6 +129,15 @@ public final class BalloonActivity extends Activity {
             hero = (hero + 1) % BalloonRules.HEROES.length;
             menu();
         });
+        page.addView(new View(this) {
+            private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            @Override
+            protected void onDraw(Canvas c) {
+                c.translate(getWidth() / 2f, getHeight() / 2f);
+                c.scale(getHeight() / 44f, getHeight() / 44f);
+                avatar(c, paint, 0, 0, hero);
+            }
+        }, new LinearLayout.LayoutParams(-1, dp(88)));
         say(BalloonRules.HERO_HELP[hero], 14);
         button("Start", 0xff28785d, () -> {
             keep.run();
@@ -136,7 +145,7 @@ public final class BalloonActivity extends Activity {
             totalSoaks = 0;
             if (mode == 3) {
                 gear = new BalloonRules.Gear();
-                if (hero == 4) gear.umbrellas++;
+                if (hero == 4) gear.walls++;
                 round = 1;
                 myWins = 0;
                 theirWins = 0;
@@ -150,7 +159,7 @@ public final class BalloonActivity extends Activity {
         say("Score: your team " + myWins + " – " + theirWins + " rivals. First to 4 wins.", 16);
         say("Coins: " + gear.coins, 20);
         say("You have: " + BalloonRules.THROWERS[gear.thrower] + " · Raincoat " + Math.round(gear.coat)
-                + " · Towels " + gear.towels + " · Umbrellas " + gear.umbrellas, 14);
+                + " · Towels " + gear.towels + " · Ice walls " + gear.walls + " · Bombs " + gear.bombs, 14);
         for (int i = 0; i < BalloonRules.SHOP.length; i++) {
             int item = i;
             button(BalloonRules.SHOP[i] + " — " + BalloonRules.PRICE[i], 0xff334155, () -> {
@@ -165,26 +174,28 @@ public final class BalloonActivity extends Activity {
     }
 
     private void survival() {
-        BalloonRules rules = new BalloonRules(2200, level, true, SystemClock.uptimeMillis());
-        rules.addCrates(36);
+        BalloonRules rules = new BalloonRules(3600, level, true, SystemClock.uptimeMillis());
+        rules.addCrates(90);
         screen("Where do you want to start?");
-        String[] places = {"North beach", "Palm village", "East rocks", "Centre market", "South jetty"};
-        float[][] spots = {{1100, 250}, {450, 550}, {1900, 900}, {1100, 1100}, {900, 1950}};
+        String[] places = {"North beach", "Palm village", "East rocks", "Centre market",
+                "South jetty", "West fort", "Lighthouse", "Fishing town"};
+        float[][] spots = {{1800, 350}, {800, 850}, {3100, 1500}, {1800, 1800},
+                {1500, 3250}, {400, 1900}, {3100, 500}, {2800, 2850}};
         for (int i = 0; i < places.length; i++) {
             float[] spot = spots[i];
             button(places[i], 0xff0369a1, () -> {
                 int teamSize = mode == 0 ? 1 : mode == 1 ? 2 : 4;
                 BalloonRules.Player me = rules.add(myName, 0, hero, true, spot[0], spot[1]);
                 int bot = 0;
-                for (int n = 1; n < 20; n++) {
+                for (int n = 1; n < 32; n++) {
                     int team = n / teamSize;
                     float x = me.x, y = me.y;
                     if (team > 0) {
-                        double angle = team * Math.PI * 2 / (20 / teamSize - 1);
-                        x = 1100 + (float) Math.cos(angle) * 850 + n % teamSize * 25;
-                        y = 1100 + (float) Math.sin(angle) * 850;
+                        double angle = team * Math.PI * 2 / (32 / teamSize - 1);
+                        x = 1800 + (float) Math.cos(angle) * 1450 + n % teamSize * 25;
+                        y = 1800 + (float) Math.sin(angle) * 1450;
                     }
-                    rules.add(BOTS[bot++], team, rules.random.nextInt(5), false, x, y);
+                    rules.add(BOTS[bot++ % BOTS.length] + (bot > BOTS.length ? " 2" : ""), team, rules.random.nextInt(5), false, x, y);
                 }
                 fight(rules, me);
             });
@@ -192,13 +203,13 @@ public final class BalloonActivity extends Activity {
     }
 
     private void teamRound() {
-        BalloonRules rules = new BalloonRules(1000, level, false, SystemClock.uptimeMillis());
-        BalloonRules.Player me = rules.add(myName, 0, hero, true, 120, 500);
+        BalloonRules rules = new BalloonRules(1400, level, false, SystemClock.uptimeMillis());
+        BalloonRules.Player me = rules.add(myName, 0, hero, true, 140, 700);
         me.gear = gear.copy();
         for (int i = 1; i < 8; i++) {
             int team = i < 4 ? 0 : 1;
             BalloonRules.Player p = rules.add(BOTS[i - 1], team, i % 5, false,
-                    team == 0 ? 120 : 880, 280 + (i % 4) * 150);
+                    team == 0 ? 140 : 1260, 430 + (i % 4) * 180);
             for (int buys = 0; buys < round - 1; buys++) {
                 p.gear.coins = 700;
                 p.gear.buy(rules.random.nextInt(BalloonRules.SHOP.length));
@@ -225,7 +236,8 @@ public final class BalloonActivity extends Activity {
                 gear.thrower = 0;
                 gear.coat = 0;
                 gear.towels = 1;
-                gear.umbrellas = hero == 4 ? 2 : 1;
+                gear.walls = hero == 4 ? 3 : 2;
+                gear.bombs = 1;
             }
             if (myWins < 4 && theirWins < 4) {
                 screen(won ? "Your team won round " + round : "Rivals won round " + round);
@@ -244,6 +256,40 @@ public final class BalloonActivity extends Activity {
         say("Players you soaked: " + totalSoaks, 18);
         button("Play again", 0xff28785d, this::menu);
         button("Home", 0xff303746, this::finish);
+    }
+
+    /** Each hero's cartoon head: headband, helmet, cap with feather, hood or mask. */
+    private static void avatar(Canvas c, Paint paint, float x, float y, int hero) {
+        int[] skin = {0xffc68642, 0xffa86b3c, 0xffd99a62, 0xffb97a4a, 0xff9c6236};
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(skin[hero]);
+        c.drawCircle(x, y, 13, paint);
+        if (hero == 0) {
+            paint.setColor(0xff1f2937);
+            c.drawArc(x - 13, y - 15, x + 13, y + 11, 180, 180, true, paint);
+            paint.setColor(0xff06b6d4);
+            c.drawRect(x - 13, y - 8, x + 13, y - 4, paint);
+        } else if (hero == 1) {
+            paint.setColor(0xff16a34a);
+            c.drawArc(x - 15, y - 17, x + 15, y + 11, 180, 180, true, paint);
+            c.drawRect(x - 16, y - 4, x + 16, y - 1, paint);
+        } else if (hero == 2) {
+            paint.setColor(0xfff97316);
+            c.drawArc(x - 13, y - 15, x + 13, y + 9, 180, 180, true, paint);
+            c.drawRect(x, y - 5, x + 18, y - 2, paint);
+            paint.setColor(0xffffffff);
+            c.drawOval(x - 12, y - 22, x - 6, y - 9, paint);
+        } else if (hero == 3) {
+            paint.setColor(0xff7c3aed);
+            c.drawArc(x - 16, y - 18, x + 16, y + 14, 150, 240, false, paint);
+        } else {
+            paint.setColor(0xff111827);
+            c.drawArc(x - 13, y - 13, x + 13, y + 13, 10, 160, false, paint);
+            c.drawArc(x - 13, y - 15, x + 13, y + 9, 180, 180, true, paint);
+        }
+        paint.setColor(0xff111111);
+        c.drawCircle(x - 5, y + 1, 2, paint);
+        c.drawCircle(x + 5, y + 1, 2, paint);
     }
 
     /** The match screen: draws the island and reads the thumbs. */
@@ -287,9 +333,10 @@ public final class BalloonActivity extends Activity {
 
         private float[] button(int i) {
             float w = getWidth(), h = getHeight();
-            // throw, skill, umbrella, towel
+            // shoot, skill, ice wall, towel, bomb
             float[][] at = {{w - 90 * d, h - 90 * d, 52 * d}, {w - 200 * d, h - 55 * d, 34 * d},
-                    {w - 180 * d, h - 140 * d, 34 * d}, {w - 75 * d, h - 195 * d, 34 * d}};
+                    {w - 180 * d, h - 140 * d, 34 * d}, {w - 75 * d, h - 195 * d, 34 * d},
+                    {w - 260 * d, h - 115 * d, 34 * d}};
             return at[i];
         }
 
@@ -298,7 +345,7 @@ public final class BalloonActivity extends Activity {
             int action = e.getActionMasked(), index = e.getActionIndex(), id = e.getPointerId(index);
             if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_POINTER_DOWN) {
                 float x = e.getX(index), y = e.getY(index);
-                for (int i = 0; i < 4; i++) {
+                for (int i = 0; i < 5; i++) {
                     float[] b = button(i);
                     if (Math.hypot(x - b[0], y - b[1]) > b[2] * 1.15f) continue;
                     if (i == 0) {
@@ -307,9 +354,11 @@ public final class BalloonActivity extends Activity {
                         aimStartY = y;
                         aimX = 0;
                         aimY = 0;
+                        shoot();
                     } else if (i == 1) rules.useSkill(me);
-                    else if (i == 2) rules.openUmbrella(me);
-                    else rules.useTowel(me);
+                    else if (i == 2) rules.buildWall(me);
+                    else if (i == 3) rules.useTowel(me);
+                    else bomb();
                     return true;
                 }
                 if (x < getWidth() / 2f && stick < 0) {
@@ -334,7 +383,6 @@ public final class BalloonActivity extends Activity {
                     moveY = 0;
                 } else if (id == aim) {
                     aim = -1;
-                    throwNow();
                 }
             } else if (action == MotionEvent.ACTION_CANCEL) {
                 stick = -1;
@@ -345,14 +393,25 @@ public final class BalloonActivity extends Activity {
             return true;
         }
 
-        /** Drag to aim; a plain tap throws at the nearest rival in sight. */
-        private void throwNow() {
+        /** Fires while the button is held: where you drag, or else at the nearest rival in sight. */
+        private void shoot() {
             if (Math.hypot(aimX, aimY) > 25 * d) {
                 rules.throwAt(me, aimX, aimY);
                 return;
             }
+            BalloonRules.Player best = nearest(rules.range(me) * 1.1);
+            if (best != null) rules.throwAt(me, best.x - me.x, best.y - me.y);
+            else rules.throwAt(me, me.aimX, me.aimY);
+        }
+
+        private void bomb() {
+            BalloonRules.Player best = nearest(BalloonRules.BOMB_RANGE);
+            if (best != null) rules.throwBomb(me, best.x, best.y);
+            else rules.throwBomb(me, me.x + me.aimX * 250, me.y + me.aimY * 250);
+        }
+
+        private BalloonRules.Player nearest(double near) {
             BalloonRules.Player best = null;
-            double near = rules.range(me) * 1.1;
             for (BalloonRules.Player p : rules.players) {
                 double distance = Math.hypot(p.x - me.x, p.y - me.y);
                 if (p.team != me.team && p.standing() && distance < near
@@ -361,8 +420,7 @@ public final class BalloonActivity extends Activity {
                     best = p;
                 }
             }
-            if (best != null) rules.throwAt(me, best.x - me.x, best.y - me.y);
-            else rules.throwAt(me, me.aimX, me.aimY);
+            return best;
         }
 
         private void circle(Canvas c, float x, float y, float r, int color) {
@@ -404,6 +462,7 @@ public final class BalloonActivity extends Activity {
                     me.aimX = moveX / length;
                     me.aimY = moveY / length;
                 }
+                if (aim >= 0) shoot();
                 rules.step(dt);
                 // The match is over for you once your whole team is out.
                 if (rules.winner != -1 || me.out && !teamAlive()) ended += dt;
@@ -450,7 +509,7 @@ public final class BalloonActivity extends Activity {
             }
             for (BalloonRules.Crate k : rules.crates) {
                 rect(c, k.x - 11, k.y - 11, k.x + 11, k.y + 11, 0xfffacc15);
-                text(c, k.item < 3 ? "T" : k.item == 3 ? "R" : k.item == 4 ? "+" : "U",
+                text(c, k.item < 3 ? "T" : k.item == 3 ? "R" : k.item == 4 ? "+" : k.item == 5 ? "I" : "B",
                         k.x, k.y + 6, 17, 0xff3b2f00, Paint.Align.CENTER);
             }
             for (BalloonRules.Decoy k : rules.decoys) circle(c, k.x, k.y, BalloonRules.BODY, 0x99c4b5fd);
@@ -460,21 +519,35 @@ public final class BalloonActivity extends Activity {
                 if (p.shelter > 0) ring(c, p.x, p.y, 160, 0x66a5f3fc, 4);
                 circle(c, p.x, p.y + 6, BalloonRules.BODY, 0x44000000);
                 circle(c, p.x, p.y, BalloonRules.BODY, p.down ? 0xff64748b : friend ? FRIEND : RIVAL);
-                circle(c, p.x + p.aimX * 10, p.y + p.aimY * 10, 5, 0xffffffff);
+                paint.setStrokeWidth(7);
+                paint.setColor(0xff1e293b);
+                c.drawLine(p.x, p.y, p.x + p.aimX * 27, p.y + p.aimY * 27, paint);
+                avatar(c, paint, p.x, p.y, p.hero);
                 if (p == me) ring(c, p.x, p.y, BalloonRules.BODY + 5, 0xfffde047, 3);
-                if (p.gear.coat > 0) ring(c, p.x, p.y, BalloonRules.BODY - 3, 0xfffacc15, 3);
+                if (p.gear.coat > 0) ring(c, p.x, p.y, BalloonRules.BODY + 2, 0xfffacc15, 2);
                 text(c, p.name, p.x, p.y - 30, 14, 0xffffffff, Paint.Align.CENTER);
                 float share = p.down ? p.revive / BalloonRules.REVIVE_TIME : p.dry / 100;
                 rect(c, p.x - 20, p.y - 26, p.x + 20, p.y - 21, 0x88000000);
                 rect(c, p.x - 20, p.y - 26, p.x - 20 + 40 * share, p.y - 21, p.down ? 0xfffde047 : 0xff4ade80);
             }
-            for (BalloonRules.Umbrella u : rules.umbrellas) {
-                circle(c, u.x, u.y, 30, 0xffa855f7);
-                ring(c, u.x, u.y, 18, 0xffffffff, 3);
+            for (BalloonRules.Wall wall : rules.walls) {
+                paint.setStrokeWidth(14);
+                paint.setColor(0xff7dd3fc);
+                c.drawLine(wall.x1, wall.y1, wall.x2, wall.y2, paint);
+                paint.setStrokeWidth(4);
+                paint.setColor(0xffffffff);
+                c.drawLine(wall.x1, wall.y1, wall.x2, wall.y2, paint);
             }
             for (BalloonRules.Balloon b : rules.balloons) {
-                circle(c, b.x, b.y, b.type == 3 ? 11 : 7, b.owner.team == me.team ? 0xff7dd3fc : 0xfff472b6);
+                circle(c, b.x, b.y, b.type == 3 ? 11 : 5, b.owner.team == me.team ? 0xff7dd3fc : 0xfff472b6);
             }
+            for (BalloonRules.Bomb b : rules.bombs) {
+                float t = 1 - b.fuse / BalloonRules.BOMB_TIME;
+                ring(c, b.x, b.y, BalloonRules.BOMB_AREA, 0x66ffffff, 3);
+                circle(c, b.fromX + (b.x - b.fromX) * t, b.fromY + (b.y - b.fromY) * t,
+                        9 + (float) Math.sin(t * Math.PI) * 9, b.owner.team == me.team ? 0xff1d4ed8 : 0xffbe123c);
+            }
+            for (float[] burst : rules.bursts) circle(c, burst[0], burst[1], BalloonRules.BOMB_AREA, 0x8893c5fd);
             if (aim >= 0 && Math.hypot(aimX, aimY) > 25 * d) {
                 float length = (float) Math.hypot(aimX, aimY), reach = rules.range(me);
                 paint.setStrokeWidth(4);
@@ -530,11 +603,11 @@ public final class BalloonActivity extends Activity {
             } else {
                 ring(c, 90 * d, h - 90 * d, 45 * d, 0x55ffffff, 3 * d);
             }
-            String[] labels = {"THROW",
+            String[] labels = {"SHOOT",
                     me.skillWait > 0 ? "" + (int) Math.ceil(me.skillWait) : BalloonRules.SKILLS[me.hero],
-                    "☂ " + me.gear.umbrellas, "Towel " + me.gear.towels};
-            int[] shades = {0xcc0284c7, 0xcc7c3aed, 0xcc9333ea, 0xcc15803d};
-            for (int i = 0; i < 4; i++) {
+                    "Wall " + me.gear.walls, "Towel " + me.gear.towels, "Bomb " + me.gear.bombs};
+            int[] shades = {0xcc0284c7, 0xcc7c3aed, 0xcc0891b2, 0xcc15803d, 0xccbe123c};
+            for (int i = 0; i < 5; i++) {
                 float[] b = button(i);
                 circle(c, b[0], b[1], b[2], me.standing() ? shades[i] : 0x66475569);
                 text(c, labels[i], b[0], b[1] + 4 * d, 12 * d, 0xffffffff, Paint.Align.CENTER);
