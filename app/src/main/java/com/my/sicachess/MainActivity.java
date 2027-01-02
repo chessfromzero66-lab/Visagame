@@ -132,10 +132,10 @@ public final class MainActivity extends Activity {
         content.addView(moreChess, moreChessParams);
         moreChess.setOnClickListener(v -> HowTo.show(this, "Chess", HowTo.CHESS,
                 () -> startActivity(new android.content.Intent(this, ChessActivity.class))));
-        String[][] newer = {ShowGameActivity.NAMES, WordGameActivity.NAMES, BoardGameActivity.NAMES, HistoryGameActivity.NAMES};
-        String[][] newerRules = {ShowGameActivity.RULES, WordGameActivity.RULES, BoardGameActivity.RULES, HistoryGameActivity.RULES};
-        Class<?>[] screens = {ShowGameActivity.class, WordGameActivity.class, BoardGameActivity.class, HistoryGameActivity.class};
-        int[] shades = {0xffbe185d, 0xff0369a1, 0xff4d7c0f, 0xff92400e};
+        String[][] newer = {MoreGameActivity.NAMES, ShowGameActivity.NAMES, WordGameActivity.NAMES, BoardGameActivity.NAMES, HistoryGameActivity.NAMES};
+        String[][] newerRules = {MoreGameActivity.RULES, ShowGameActivity.RULES, WordGameActivity.RULES, BoardGameActivity.RULES, HistoryGameActivity.RULES};
+        Class<?>[] screens = {MoreGameActivity.class, ShowGameActivity.class, WordGameActivity.class, BoardGameActivity.class, HistoryGameActivity.class};
+        int[] shades = {0xff7e22ce, 0xffbe185d, 0xff0369a1, 0xff4d7c0f, 0xff92400e};
         for (int kind = 0; kind < newer.length; kind++) {
             for (int i = 0; i < newer[kind].length; i++) {
                 int k = kind, which = i;
