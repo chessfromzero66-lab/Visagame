@@ -1,0 +1,75 @@
+package com.my.sicachess;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import org.junit.Test;
+
+public class BalloonRulesTest {
+    private static BalloonRules open() {
+        BalloonRules r = new BalloonRules(900, 1, false, 1);
+        r.huts.clear();
+        return r;
+    }
+
+    @Test public void soloPlayerIsOutAtOnceAndOtherTeamWins() {
+        BalloonRules r = open();
+        BalloonRules.Player a = r.add("A", 0, 0, true, 300, 300);
+        BalloonRules.Player b = r.add("B", 1, 1, true, 400, 300);
+        r.soak(b, 200, a);
+        assertTrue(b.out);
+        assertEquals(1, a.soaks);
+        r.step(0.03f);
+        assertEquals(0, r.winner);
+    }
+
+    @Test public void knockedFriendCanBeRevived() {
+        BalloonRules r = open();
+        BalloonRules.Player a = r.add("A", 0, 0, true, 300, 300);
+        BalloonRules.Player friend = r.add("F", 0, 2, true, 300, 300);
+        BalloonRules.Player b = r.add("B", 1, 2, true, 800, 800);
+        r.soak(a, 200, b);
+        assertTrue(a.down);
+        assertFalse(a.out);
+        for (int i = 0; i < 120; i++) r.step(0.03f);
+        assertTrue(a.standing());
+        r.soak(a, 200, b);
+        r.soak(friend, 200, b);
+        assertTrue(a.out && friend.out);
+    }
+
+    @Test public void balloonHitsRivalButNotFriend() {
+        BalloonRules r = open();
+        BalloonRules.Player a = r.add("A", 0, 0, true, 300, 300);
+        BalloonRules.Player b = r.add("B", 1, 0, true, 300, 300);
+        a.x = 300; a.y = 300; b.x = 450; b.y = 300;
+        assertTrue(r.throwAt(a, 1, 0));
+        assertFalse(r.throwAt(a, 1, 0));
+        for (int i = 0; i < 30; i++) r.step(0.03f);
+        assertEquals(66, b.dry, 0.1);
+    }
+
+    @Test public void shopSpendsCoins() {
+        BalloonRules.Gear g = new BalloonRules.Gear();
+        assertFalse(g.buy(2));
+        assertTrue(g.buy(3));
+        assertFalse(g.buy(3));
+        assertEquals(100, g.coins);
+        assertFalse(g.buy(5));
+    }
+
+    @Test public void computerSurvivalMatchesFinish() {
+        for (int teamSize : new int[] {1, 2, 4}) {
+            for (int seed = 0; seed < 4; seed++) {
+                BalloonRules r = new BalloonRules(2200, 1, true, seed);
+                r.addCrates(30);
+                for (int i = 0; i < 20; i++) {
+                    r.add("P" + i, i / teamSize, i % 5, false, 200 + (i % 5) * 450, 200 + (i / 5) * 550);
+                }
+                for (int step = 0; step < 30 * 400 && r.winner == -1; step++) r.step(1 / 30f);
+                assertTrue("match did not end", r.winner != -1);
+            }
+        }
+    }
+}

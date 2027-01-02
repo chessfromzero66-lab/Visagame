@@ -118,6 +118,15 @@ final class HowTo {
                 .show();
     }
 
+    static final String BALLOON = "A water fight on an island, against the computer. Offline.\n\n"
+            + "1. Move with your left thumb.\n"
+            + "2. Tap THROW to throw at the nearest rival, or drag it to aim.\n"
+            + "3. Yellow boxes: T new thrower, R raincoat, + towel, U umbrella.\n"
+            + "4. Towel dries you. Umbrella blocks balloons.\n"
+            + "5. Survival: stay inside the circle, outside it rains. Last team dry wins.\n"
+            + "6. Team Rounds: buy with coins, first team to win 4 rounds wins.\n"
+            + "7. In teams, stand next to a knocked down friend to revive.";
+
     static final String MODES = "\n\nModes\n"
             + "• Team Mode: players 1, 3, 5 are Team A and players 2, 4, 6 are Team B.\n"
             + "• Computer Mode: you play and computers fill the other places.\n"

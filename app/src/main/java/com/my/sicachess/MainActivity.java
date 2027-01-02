@@ -94,6 +94,13 @@ public final class MainActivity extends Activity {
         TextView subtitle = text("Sica Chess · சிகா செஸ் — Play. Learn. Think ahead.", 15, MUTED, false);
         subtitle.setPadding(0, dp(1), 0, dp(16));
         content.addView(subtitle);
+        Button balloons = button("💦 Water Balloon Battle");
+        balloons.setTextSize(17);
+        balloons.setBackground(roundBackground(0xff0284c7, 16));
+        LinearLayout.LayoutParams balloonParams = matchWrap();
+        balloonParams.setMargins(0, 0, 0, dp(12));
+        content.addView(balloons, balloonParams);
+        balloons.setOnClickListener(v -> startActivity(new android.content.Intent(this, BalloonActivity.class)));
         Button passBomb = button("Play Pass the Bomb");
         passBomb.setTextSize(17);
         passBomb.setBackground(roundBackground(0xff67f5b2, 16));
